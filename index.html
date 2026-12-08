@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#F6F3ED" />
+<title>DeanX 理财 · Wealth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/app.css" />
+</head>
+<body>
+<div class="stage-brand">
+  <div class="mark"><svg class="dx-logo" viewBox="0 0 16 16" aria-hidden="true"><defs><linearGradient id="dxLg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3E1B6"/><stop offset=".55" stop-color="#D4B47A"/><stop offset="1" stop-color="#A9863F"/></linearGradient></defs><path fill="url(#dxLg)" fill-rule="evenodd" d="M2.8 2.4h5a5.6 5.6 0 0 1 0 11.2h-5z M8 5.1a2.9 2.9 0 1 0 0 5.8a2.9 2.9 0 1 0 0-5.8z"/><circle cx="8" cy="8" r="1.25" fill="url(#dxLg)"/></svg></div>
+  <div><div class="logo">DeanX 理财</div><div class="sub">Wealth · Product UI Prototype</div></div>
+</div>
+
+<div class="site-nav-scrim" id="siteNavScrim" aria-hidden="true"></div>
+
+<div class="stage">
+  <nav class="demo-nav" id="siteNav" aria-label="演示导航"></nav>
+
+  <div class="phone-wrap">
+    <div class="phone" id="frame">
+      <div class="screen" id="screen">
+        <div class="statusbar" id="statusbar">
+          <span class="t num">20:41</span>
+          <span class="icons">
+            <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.6c2.3 0 4.4.9 5.9 2.4l1.1-1.1A9.9 9.9 0 0 0 8 1 9.9 9.9 0 0 0 1 3.9L2.1 5A8.3 8.3 0 0 1 8 2.6zm0 3.2c1.4 0 2.7.6 3.6 1.5l1.1-1.1A6.6 6.6 0 0 0 8 4.2c-1.8 0-3.5.7-4.7 2l1.1 1.1c.9-.9 2.2-1.5 3.6-1.5zm0 3.2c-.6 0-1.1.2-1.5.6L8 11.1l1.5-1.5c-.4-.4-.9-.6-1.5-.6z"/></svg>
+            <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".45"/></svg>
+          </span>
+        </div>
+        <div class="island" id="island"></div>
+
+        <div class="tabs-wrap" id="tabsWrap">
+          <section class="tab-page on" id="tab-home"></section>
+          <section class="tab-page" id="tab-assets"></section>
+          <section class="tab-page" id="tab-discover"></section>
+          <section class="tab-page" id="tab-me"></section>
+          <nav class="tabbar" id="tabbar" aria-label="主导航"></nav>
+        </div>
+
+        <div id="pageLayer"></div>
+        <div id="overlayLayer"></div>
+        <div id="sheetLayer"><div class="scrim" id="sheetScrim" data-act="sheetscrim"></div></div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="home-ind" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="anno-col" id="annoCol"></aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var cap = params.get('capture');
+  if (!cap) return;
+  document.documentElement.classList.add('capture-figma');
+  function showHome() {
+    document.querySelectorAll('.tab-page').forEach(function (p) { p.classList.remove('on'); });
+    var home = document.getElementById('tab-home');
+    if (home) home.classList.add('on');
+    var tb = document.getElementById('tabbar');
+    if (tb) {
+      tb.querySelectorAll('.tb').forEach(function (b, i) { b.classList.toggle('on', i === 0); });
+    }
+  }
+  function unwrapCarousels() {
+    document.querySelectorAll('.hscroll, .feat').forEach(function (el) {
+      el.classList.add('capture-stack');
+    });
+  }
+  function expandHeight() {
+    var home = document.getElementById('tab-home');
+    var screen = document.getElementById('screen');
+    var frame = document.getElementById('frame');
+    var wrap = document.querySelector('.phone-wrap');
+    if (wrap) wrap.style.setProperty('--fit', '1');
+    if (!home || !screen) return;
+    home.style.height = 'auto';
+    home.style.overflow = 'visible';
+    var h = Math.ceil(Math.max(home.scrollHeight, home.offsetHeight) + 8);
+    screen.style.height = h + 'px';
+    if (frame) frame.style.height = h + 'px';
+    document.documentElement.style.height = 'auto';
+    document.body.style.height = 'auto';
+  }
+  function prep() {
+    showHome();
+    unwrapCarousels();
+    expandHeight();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      setTimeout(prep, 600);
+      setTimeout(prep, 1600);
+      setTimeout(prep, 2800);
+    });
+  } else {
+    setTimeout(prep, 600);
+    setTimeout(prep, 1600);
+    setTimeout(prep, 2800);
+  }
+})();
+</script>
+</body>
+</html>

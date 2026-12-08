@@ -1,0 +1,23 @@
+{
+  "fileKey": "RtAIWU2T4eyHBLTfnjLyro",
+  "nodeId": "64:2",
+  "port": 8767,
+  "basePath": "/index.html",
+  "selector": "#screen",
+  "frameWidth": 390,
+  "gap": 80,
+  "fontFamily": "Noto Sans SC",
+  "bitmapPlaceholder": null,
+  "keepAllBitmaps": true,
+  "iconsMustBeSvg": false,
+  "sliceBitmapsOnlyWhenUserAsks": false,
+  "screens": [
+    {
+      "capture": "home",
+      "name": "首页-活力三环",
+      "captureId": "3c405cc8-4c7b-48fe-b8ee-e0c0dcaa118b",
+      "delay": 3200,
+      "selector": "#screen"
+    }
+  ]
+}

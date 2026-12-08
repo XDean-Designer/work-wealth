@@ -1,0 +1,15 @@
+{
+  "finishedAt": "2026-12-08T13:48:16.887Z",
+  "results": [
+    {
+      "capture": "home",
+      "name": "首页-活力三环",
+      "captureId": "3c405cc8-4c7b-48fe-b8ee-e0c0dcaa118b",
+      "pageUrl": "http://127.0.0.1:8767/index.html?capture=home",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 15871
+    }
+  ]
+}
