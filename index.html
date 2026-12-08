@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-booting="1">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
@@ -36,6 +36,31 @@
           </span>
         </div>
         <div class="island" id="island"></div>
+
+        <div class="boot-splash" id="bootSplash" role="status" aria-live="polite" aria-busy="true">
+          <div class="boot-glow" aria-hidden="true"></div>
+          <div class="boot-core">
+            <div class="boot-ring" style="--boot-pct: 0">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                  <linearGradient id="bootGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ECDDB6"/>
+                    <stop offset="52%" stop-color="#C9A86A"/>
+                    <stop offset="100%" stop-color="#A27F45"/>
+                  </linearGradient>
+                </defs>
+                <circle class="boot-track" cx="60" cy="60" r="54"/>
+                <circle class="boot-prog" cx="60" cy="60" r="54"/>
+              </svg>
+              <div class="boot-orbit" aria-hidden="true"></div>
+              <div class="boot-mark">DeanX</div>
+            </div>
+            <div class="boot-brand">DeanX 理财</div>
+            <div class="boot-status">WEALTH</div>
+            <div class="boot-sub" id="bootHint">正在同步资产数据</div>
+            <div class="boot-pct"><span class="n" id="bootPct">0</span>%</div>
+          </div>
+        </div>
 
         <div class="tabs-wrap" id="tabsWrap">
           <section class="tab-page on" id="tab-home"></section>

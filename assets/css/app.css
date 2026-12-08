@@ -148,6 +148,110 @@ html.show-tags .dn-toggle .sw::after { transform: translateX(12px); background: 
 .statusbar.light { color: #fff; }
 .statusbar .t { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
 .statusbar .icons { display: flex; align-items: center; gap: 6px; }
+/* ========== Boot splash ========== */
+html[data-booting="1"] .tabs-wrap,
+html[data-booting="1"] .statusbar,
+html[data-booting="1"] .island,
+html[data-booting="1"] .home-ind,
+html[data-booting="1"] #pageLayer,
+html[data-booting="1"] #overlayLayer,
+html[data-booting="1"] #sheetLayer,
+html[data-booting="1"] .toast {
+  opacity: 0;
+  pointer-events: none;
+}
+.boot-splash {
+  position: absolute; inset: 0; z-index: 500;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--bg);
+  overflow: hidden;
+  transition: opacity .4s cubic-bezier(.32,.72,0,1), transform .45s cubic-bezier(.32,.72,0,1);
+}
+.boot-splash.is-done {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+html:not([data-booting="1"]) .boot-splash { display: none; }
+.boot-splash .boot-glow {
+  position: absolute; inset: -18% -28%;
+  background:
+    radial-gradient(ellipse 55% 42% at 50% 36%, rgba(201, 168, 106, .28), transparent 70%),
+    radial-gradient(ellipse 42% 32% at 64% 62%, rgba(232, 214, 172, .2), transparent 72%),
+    radial-gradient(ellipse 50% 40% at 30% 70%, rgba(250, 245, 235, .9), transparent 68%);
+  pointer-events: none;
+  animation: bootGlow 3.2s ease-in-out infinite alternate;
+}
+@keyframes bootGlow {
+  from { opacity: .75; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.035); }
+}
+.boot-core {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 14px; padding: 0 28px;
+}
+.boot-ring {
+  position: relative; width: 128px; height: 128px;
+  display: grid; place-items: center;
+}
+.boot-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.boot-ring .boot-track { fill: none; stroke: rgba(20, 18, 16, .08); stroke-width: 2.5; }
+.boot-ring .boot-prog {
+  fill: none; stroke: url(#bootGrad); stroke-width: 2.5; stroke-linecap: round;
+  stroke-dasharray: 339.3;
+  stroke-dashoffset: calc(339.3 * (1 - var(--boot-pct, 0)));
+  transition: stroke-dashoffset .35s cubic-bezier(.22,1,.36,1);
+  filter: drop-shadow(0 0 8px rgba(201, 168, 106, .35));
+}
+.boot-ring .boot-orbit {
+  position: absolute; inset: 8px; border-radius: 50%;
+  border: 1px solid rgba(201, 168, 106, .22);
+  animation: bootOrbit 6s linear infinite;
+  pointer-events: none;
+}
+.boot-ring .boot-orbit::after {
+  content: ""; position: absolute; top: -2px; left: 50%;
+  width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px rgba(201, 168, 106, .55);
+}
+@keyframes bootOrbit { to { transform: rotate(360deg); } }
+.boot-mark {
+  position: relative; z-index: 1;
+  font-size: 22px; font-weight: 800; letter-spacing: -.04em;
+  color: var(--ink);
+  transition: color .35s ease, text-shadow .4s ease, transform .4s var(--spring);
+}
+.boot-splash.is-ready .boot-mark {
+  color: var(--gold-3);
+  text-shadow: 0 0 24px rgba(201, 168, 106, .35);
+  transform: scale(1.03);
+}
+.boot-brand {
+  font-size: 18px; font-weight: 700; letter-spacing: -.02em; color: var(--ink-2);
+  margin-top: 2px;
+}
+.boot-status {
+  font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--gold-3); margin-top: -4px;
+}
+.boot-sub {
+  font-size: 13px; font-weight: 500; color: var(--ink-2);
+  letter-spacing: -.01em; margin-top: -2px;
+}
+.boot-pct {
+  font-size: 13px; font-weight: 600; color: var(--ink-3);
+  font-variant-numeric: tabular-nums; letter-spacing: .04em; margin-top: 2px;
+}
+.boot-pct .n { color: var(--ink); font-weight: 700; }
+.dn.dn-wide {
+  width: 100%; justify-content: center; margin-top: 6px;
+  background: rgba(201, 168, 106, .1); color: var(--gold-1);
+  border: 1px solid rgba(201, 168, 106, .18);
+}
+.dn.dn-wide:hover { background: rgba(201, 168, 106, .16); }
+
 .island {
   position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
   width: 124px; height: 36px; border-radius: 22px; background: #000; z-index: 310;
@@ -1053,7 +1157,19 @@ html.capture-figma .feat.capture-stack > * {
   width: 100% !important; max-width: none !important; flex: none !important;
   scroll-snap-align: none !important;
 }
-html.capture-figma .skel-wrap { display: none !important; }
+html.capture-figma .skel-wrap,
+html.capture-figma .boot-splash { display: none !important; }
+html.capture-figma[data-booting="1"] .tabs-wrap,
+html.capture-figma[data-booting="1"] .statusbar,
+html.capture-figma[data-booting="1"] .island,
+html.capture-figma[data-booting="1"] .home-ind,
+html.capture-figma[data-booting="1"] #pageLayer,
+html.capture-figma[data-booting="1"] #overlayLayer,
+html.capture-figma[data-booting="1"] #sheetLayer,
+html.capture-figma[data-booting="1"] .toast {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
 
 /* ============ Round 3 refinements ============ */
 .res-check svg { color: var(--gold-ink); stroke-width: 2.4; }

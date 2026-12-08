@@ -326,6 +326,13 @@
   }
   function bootHome() {
     var skel = $('#homeSkel');
+    if (!skel) {
+      reveal($('#tab-home'));
+      introRings();
+      growBars($('#tab-home'));
+      setTimeout(islandLive, REDUCED ? 200 : 1100);
+      return;
+    }
     setTimeout(function () {
       skel.classList.add('done');
       setTimeout(function () { skel.remove(); }, 450);
@@ -334,6 +341,122 @@
       growBars($('#tab-home'));
       setTimeout(islandLive, REDUCED ? 200 : 1100);
     }, REDUCED ? 50 : 750);
+  }
+
+  /* ================= Boot splash ================= */
+  function isCaptureMode() {
+    try { return !!new URLSearchParams(location.search).get('capture'); } catch (e) { return false; }
+  }
+  function setBootProgress(pct) {
+    var p = Math.max(0, Math.min(1, pct));
+    var ring = $('#bootSplash .boot-ring');
+    var label = $('#bootPct');
+    if (ring) ring.style.setProperty('--boot-pct', p.toFixed(3));
+    if (label) label.textContent = String(Math.round(p * 100));
+  }
+  function preloadUrl(url) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.decoding = 'async';
+      img.onload = img.onerror = function () { resolve(url); };
+      img.src = url;
+    });
+  }
+  function criticalAssetUrls() {
+    return [
+      'assets/bitmaps/wm-hero-band.webp',
+      'assets/bitmaps/wm-hero-gold.webp',
+      'assets/bitmaps/brief-ch1.webp',
+      'assets/bitmaps/cover-strategy-growth.webp',
+      'assets/bitmaps/cover-strategy-global.webp',
+      'assets/bitmaps/cover-strategy-steady.webp',
+      'assets/bitmaps/cover-strategy-cash.webp',
+      'assets/bitmaps/tab-home-on.svg',
+      'assets/bitmaps/coin-hand.svg'
+    ];
+  }
+  function preloadCritical(onProgress) {
+    var urls = criticalAssetUrls();
+    var total = urls.length + 1;
+    var done = 0;
+    function bump() { done += 1; if (onProgress) onProgress(done / total); }
+    if (onProgress) onProgress(0);
+    var fontP = (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(bump, bump);
+    var imgPs = urls.map(function (u) { return preloadUrl(u).then(bump); });
+    return Promise.all([fontP].concat(imgPs));
+  }
+  function dismissBootSplash() {
+    return new Promise(function (resolve) {
+      var splash = $('#bootSplash');
+      if (!splash) {
+        root.removeAttribute('data-booting');
+        resolve();
+        return;
+      }
+      splash.classList.add('is-ready');
+      setBootProgress(1);
+      setTimeout(function () {
+        splash.classList.add('is-done');
+        splash.setAttribute('aria-busy', 'false');
+        setTimeout(function () {
+          root.removeAttribute('data-booting');
+          resolve();
+        }, 420);
+      }, 220);
+    });
+  }
+  function runBootGate() {
+    var hint = $('#bootHint');
+    var hints = ['正在同步资产数据', '校准收益模型', '连接账户会话'];
+    var hi = 0;
+    var hintIv = setInterval(function () {
+      hi = (hi + 1) % hints.length;
+      if (hint) hint.textContent = hints[hi];
+    }, 900);
+    var t0 = performance.now();
+    var minMs = 1000;
+    var maxMs = 6000;
+    var settled = false;
+    var work = preloadCritical(function (pct) {
+      setBootProgress(Math.min(0.96, pct * 0.96));
+    }).then(function () { settled = true; });
+    return Promise.race([
+      work.then(function () {
+        var remain = Math.max(0, minMs - (performance.now() - t0));
+        return remain ? new Promise(function (r) { setTimeout(r, remain); }) : null;
+      }),
+      new Promise(function (r) { setTimeout(r, maxMs); })
+    ]).then(function () {
+      clearInterval(hintIv);
+      if (hint) hint.textContent = settled ? '就绪' : '进入原型';
+      return dismissBootSplash();
+    });
+  }
+  function replayBootSplash() {
+    var splash = $('#bootSplash');
+    if (!splash) return;
+    closeBrief(true); closeAllSheets(true); popAll(true);
+    goTab('home');
+    renderHome();
+    mountHome();
+    state.mounted.home = true;
+    islandBooted = false;
+    splash.classList.remove('is-ready', 'is-done');
+    splash.setAttribute('aria-busy', 'true');
+    setBootProgress(0);
+    var hint = $('#bootHint');
+    if (hint) hint.textContent = '正在同步资产数据';
+    root.setAttribute('data-booting', '1');
+    var t0 = performance.now(), dur = 1500;
+    (function step(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      setBootProgress(p * 0.96);
+      if (p < 1) requestAnimationFrame(step);
+      else {
+        if (hint) hint.textContent = '就绪';
+        dismissBootSplash().then(function () { bootHome(); });
+      }
+    })(t0);
   }
 
   /* ================= ASSETS ================= */
@@ -1361,11 +1484,18 @@
     nav.innerHTML = ROUTES.map(function (r) {
       if (r.h) return '<h3>' + r.h + '</h3>';
       return '<button class="dn" data-route="' + r.id + '"><span class="n">' + r.n + '</span>' + r.t + '</button>';
-    }).join('') + '<button class="dn dn-toggle" data-route="__tags">位图标注<span class="sw"></span></button>';
+    }).join('') +
+      '<button class="dn dn-wide" data-route="__boot">重播启动加载页</button>' +
+      '<button class="dn dn-toggle" data-route="__tags">位图标注<span class="sw"></span></button>';
     nav.addEventListener('click', function (e) {
       var b = e.target.closest('[data-route]');
       if (!b) return;
       if (b.dataset.route === '__tags') { root.classList.toggle('show-tags'); return; }
+      if (b.dataset.route === '__boot') {
+        root.classList.remove('is-nav-open');
+        replayBootSplash();
+        return;
+      }
       var r = ROUTES.find(function (x) { return x.id === b.dataset.route; });
       closeBrief(true); closeAllSheets(true); popAll(true);
       $$('.dn', nav).forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -1449,5 +1579,12 @@
   state.mounted.home = true;
   goTab('home');
   $('.dn[data-route="home"]').classList.add('on');
-  bootHome();
+  if (isCaptureMode() || REDUCED) {
+    root.removeAttribute('data-booting');
+    var splashSkip = $('#bootSplash');
+    if (splashSkip) splashSkip.remove();
+    bootHome();
+  } else {
+    runBootGate().then(function () { bootHome(); });
+  }
 })();
