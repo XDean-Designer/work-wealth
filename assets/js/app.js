@@ -53,7 +53,10 @@
     var fill = n === 'coinHand' ? ' fill' : '';
     return '<svg class="ic' + fill + (c ? ' ' + c : '') + '" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>';
   }
-  var LOGO = '<svg class="dx-logo" viewBox="0 0 16 16" aria-hidden="true"><defs><linearGradient id="dxLg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3E1B6"/><stop offset=".55" stop-color="#D4B47A"/><stop offset="1" stop-color="#A9863F"/></linearGradient></defs><path fill="url(#dxLg)" fill-rule="evenodd" d="M2.8 2.4h5a5.6 5.6 0 0 1 0 11.2h-5z M8 5.1a2.9 2.9 0 1 0 0 5.8a2.9 2.9 0 1 0 0-5.8z"/><circle cx="8" cy="8" r="1.25" fill="url(#dxLg)"/></svg>';
+  /* currentColor fill — avoids broken url(#grad) when a display:none SVG owns the same id (mobile hides .stage-brand) */
+  function logoSvg() {
+    return '<svg class="dx-logo" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2.8 2.4h5a5.6 5.6 0 0 1 0 11.2h-5z M8 5.1a2.9 2.9 0 1 0 0 5.8a2.9 2.9 0 1 0 0-5.8z"/><circle cx="8" cy="8" r="1.25" fill="currentColor"/></svg>';
+  }
 
   /* ================= Formatting ================= */
   function fmt(v, d) { d = d == null ? 2 : d; return Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -190,7 +193,7 @@
     el.innerHTML =
       ph('wm-hero-band', '顶栏暖金水印带·3x', 'hero-wm', '', 'webp') +
       '<div class="cbar home-bar" data-cbar="8">' +
-        '<div class="brand"><span class="bm">' + LOGO + '</span>DeanX <em>理财</em></div>' +
+        '<div class="brand"><span class="bm">' + logoSvg() + '</span>DeanX <em>理财</em></div>' +
         '<div class="cbar-r">' +
           '<button class="ibtn" data-act="toast:搜索基金、组合与主题" aria-label="搜索">' + ic('search', 22) + '</button>' +
           '<button class="ibtn" data-act="islandmsg" aria-label="消息">' + ic('bell', 22) + '<i class="dot"></i></button>' +
@@ -999,7 +1002,7 @@
       return {
         title: '关于 DeanX 理财', solidAt: 6,
         body: ph('illu-about', '扁平插画', 'about-hero reveal') +
-          '<div class="about-brand reveal"><div class="bm">' + LOGO.replace('width="16" height="16"', 'width="30" height="30"') + '</div><h2>DeanX 理财</h2><p>为年轻一代设计的长期财富工具。<br>看得懂的收益，睡得着的配置。</p></div>' +
+          '<div class="about-brand reveal"><div class="bm">' + logoSvg() + '</div><h2>DeanX 理财</h2><p>为年轻一代设计的长期财富工具。<br>看得懂的收益，睡得着的配置。</p></div>' +
           '<div class="card menu reveal" style="margin-top:24px">' + menuItem('doc', '用户服务协议', '', 'toast:用户服务协议') + menuItem('shield', '隐私政策', '', 'toast:隐私政策') + menuItem('info', '版本', 'v3.2.0', 'toast:已是最新版本') + '</div>' +
           '<p class="ver">设计与原型 · 薛鼎 / DeanX<br>所有品牌、产品与数据均为虚构</p>'
       };
@@ -1308,7 +1311,7 @@
     var el = document.createElement('div');
     el.className = 'brief';
     el.innerHTML =
-      '<div class="bf-top"><div class="ttl"><span class="brand"><span class="bm" style="width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--ink-grad)">' + LOGO + '</span></span>财富简报</div><button class="ibtn glass" data-act="briefclose" aria-label="关闭">' + ic('close', 22) + '</button></div>' +
+      '<div class="bf-top"><div class="ttl"><span class="brand"><span class="bm" style="width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--ink-grad)">' + logoSvg() + '</span></span>财富简报</div><button class="ibtn glass" data-act="briefclose" aria-label="关闭">' + ic('close', 22) + '</button></div>' +
       '<div class="bf-prog">' + '<i></i>'.repeat(5) + '</div>' +
       '<div class="bf-track">' +
         '<section class="bf-ch">' + ph('brief-ch1', '晚餐实拍', 'bf-img', '', 'webp') + '<div class="bf-txt"><div class="bf-ey">Daily Brief · No.341</div><div class="bf-cover-date" style="margin-top:14px">07<small>Dec</small></div>' +
@@ -1324,7 +1327,7 @@
         '<section class="bf-ch">' + ph('brief-ch4', '抽象光影', 'bf-img') + '<div class="bf-txt"><div class="bf-ey">03 · 一条洞察</div><p class="bf-quote">混合型资产贡献了今天 ' + mixShare + '% 的收益，它也占了你 ' + mix.pct + '% 的仓位——收益与波动，总是结伴而来。</p><p class="lead" style="font-size:12px;color:var(--ink-3)">以上内容仅为数据观察，不构成投资建议。</p></div></section>' +
         '<section class="bf-ch" style="justify-content:center"><div class="bf-txt" style="margin-top:0;padding-bottom:40px"><div class="bf-ey">04 · 收藏今天</div><h2>把今天装进<br>一张<em>卡片</em></h2>' +
           '<div class="share-card" data-share><div class="wm"></div>' + ph('share-ticket-ornament', '抽象装饰', 'orn') +
-            '<div class="sc-h"><span class="brand"><span class="bm" style="display:grid;place-items:center;background:var(--ink-grad)">' + LOGO + '</span>DeanX 理财</span><time>2026.12.07</time></div>' +
+            '<div class="sc-h"><span class="brand"><span class="bm" style="display:grid;place-items:center;background:var(--ink-grad)">' + logoSvg() + '</span>DeanX 理财</span><time>2026.12.07</time></div>' +
             '<div class="sc-k">今日收益(元)</div><div class="sc-v up num">+' + fmt(D.TODAY_PNL) + '</div>' +
             '<div class="sc-m"><div><div class="k">收益率</div><div class="v up num">' + pct(ret, 3) + '</div></div><div><div class="k">近7天</div><div class="v num ' + cls(wsum) + '">' + (wsum >= 0 ? '+' : '') + fmt(wsum) + '</div></div><div><div class="k">跑赢用户</div><div class="v num">78%</div></div></div>' +
             '<p class="sc-q">慢慢变富，是一件很酷的事。</p><i class="shine"></i></div>' +
