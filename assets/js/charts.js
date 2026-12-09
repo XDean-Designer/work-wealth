@@ -588,6 +588,260 @@
       '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.4" fill="' + color + '"/></svg>';
   };
 
+  /* Home hero: TradingView Lightweight Charts (multi-series compare) */
+  var heroChartApi = null, heroChartRo = null;
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function toBizDay(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function seriesPoints(dates, vals) {
+    var out = [], last = '';
+    for (var i = 0; i < vals.length; i++) {
+      var t = dates[i] instanceof Date ? toBizDay(dates[i]) : String(dates[i]);
+      if (t === last) continue;
+      last = t;
+      out.push({ time: t, value: +vals[i] });
+    }
+    return out;
+  }
+  DX.destroyHeroChart = function () {
+    if (heroChartRo) { try { heroChartRo.disconnect(); } catch (e) {} heroChartRo = null; }
+    if (heroChartApi) { try { heroChartApi.remove(); } catch (e2) {} heroChartApi = null; }
+  };
+  DX.mountHeroChart = function (host, cmp, opts) {
+    opts = opts || {};
+    DX.destroyHeroChart();
+    if (!host || !window.LightweightCharts || !cmp) return null;
+    var LC = window.LightweightCharts;
+    var h = opts.height || 168;
+    host.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'lwc-host';
+    box.style.width = '100%';
+    box.style.height = h + 'px';
+    host.appendChild(box);
+    var chart = LC.createChart(box, {
+      width: box.clientWidth || host.clientWidth || 340,
+      height: h,
+      layout: {
+        background: { type: 'solid', color: 'transparent' },
+        textColor: '#8A8278',
+        fontSize: 10,
+        fontFamily: '"Noto Sans SC", "PingFang SC", sans-serif',
+        attributionLogo: false
+      },
+      grid: {
+        vertLines: { color: 'rgba(20,18,16,.06)', style: 0 },
+        horzLines: { color: 'rgba(20,18,16,.08)', style: 0 }
+      },
+      rightPriceScale: {
+        borderVisible: false,
+        scaleMargins: { top: 0.1, bottom: 0.06 },
+        entireTextOnly: true
+      },
+      leftPriceScale: { visible: false },
+      timeScale: {
+        borderVisible: false,
+        fixLeftEdge: true,
+        fixRightEdge: true,
+        lockVisibleTimeRangeOnResize: true,
+        timeVisible: false,
+        tickMarkFormatter: function (time) {
+          var s = typeof time === 'string' ? time : '';
+          if (!s && time && time.year) s = time.year + '-' + pad2(time.month) + '-' + pad2(time.day);
+          var p = String(s).split('-');
+          if (p.length < 3) return s;
+          return Number(p[1]) + '/' + Number(p[2]);
+        }
+      },
+      crosshair: {
+        mode: LC.CrosshairMode ? LC.CrosshairMode.Normal : 0,
+        vertLine: { color: 'rgba(201,168,106,.4)', width: 1, style: 2, labelBackgroundColor: '#C9A86A' },
+        horzLine: { color: 'rgba(201,168,106,.3)', width: 1, style: 2, labelBackgroundColor: '#C9A86A' }
+      },
+      handleScroll: false,
+      handleScale: false
+    });
+    var dates = cmp.dates || [];
+    var seriesMeta = cmp.series || [];
+    var created = [];
+    var priceFmt = {
+      type: 'custom',
+      formatter: function (p) {
+        var n = Math.round(p);
+        if (n >= 10000) return (n / 10000).toFixed(n % 10000 === 0 ? 0 : 1) + '万';
+        return String(n);
+      },
+      minMove: 1
+    };
+    /* Draw weak refs first, then strong asset area on top */
+    seriesMeta.forEach(function (s, si) {
+      if (si === 0) return;
+      var pts = seriesPoints(dates, s.vals);
+      var muted = si === 1 ? 'rgba(91,107,122,.38)' : 'rgba(201,168,106,.42)';
+      var api = chart.addSeries(LC.LineSeries, {
+        color: muted,
+        lineWidth: 1,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        crosshairMarkerVisible: false,
+        priceFormat: priceFmt
+      });
+      api.setData(pts);
+      created.push(api);
+    });
+    if (seriesMeta[0]) {
+      var main = seriesMeta[0];
+      var mainPts = seriesPoints(dates, main.vals);
+      var mainApi = chart.addSeries(LC.AreaSeries, {
+        lineColor: main.color || '#C9A86A',
+        topColor: 'rgba(201,168,106,.28)',
+        bottomColor: 'rgba(201,168,106,0)',
+        lineWidth: 2,
+        priceLineVisible: false,
+        lastValueVisible: true,
+        crosshairMarkerVisible: true,
+        crosshairMarkerRadius: 5,
+        priceFormat: priceFmt
+      });
+      mainApi.setData(mainPts);
+      created.unshift(mainApi);
+    }
+    chart.timeScale().fitContent();
+    function measureRightBadgeGap() {
+      /* Gap between gold last-value badge right edge and chart container right edge */
+      var nodes = box.querySelectorAll('div, span, td');
+      var best = null, bestArea = 0;
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        var t = (el.textContent || '').trim();
+        if (!t || t.length > 12) continue;
+        if (!/\d/.test(t)) continue;
+        var st = window.getComputedStyle(el);
+        var bg = st.backgroundColor || '';
+        /* last-value label uses gold #C9A86A */
+        if (bg.indexOf('201') === -1 && bg.indexOf('168') === -1 && bg.indexOf('106') === -1) {
+          var m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+          if (!m) continue;
+          var r = +m[1], g = +m[2], b = +m[3];
+          if (!(r > 175 && r < 230 && g > 140 && g < 195 && b > 80 && b < 140)) continue;
+        }
+        var rect = el.getBoundingClientRect();
+        var area = rect.width * rect.height;
+        if (area > 20 && area < 4000 && area > bestArea) { bestArea = area; best = el; }
+      }
+      if (!best) return 8;
+      var br = best.getBoundingClientRect();
+      var cr = box.getBoundingClientRect();
+      return Math.max(4, Math.min(24, Math.round(cr.right - br.right)));
+    }
+    function applyLeftEdgePad() {
+      var gap = measureRightBadgeGap();
+      host.style.setProperty('--chart-edge-gap', gap + 'px');
+      host.style.paddingLeft = gap + 'px';
+      host.style.boxSizing = 'border-box';
+    }
+    function fit() {
+      applyLeftEdgePad();
+      var w = box.clientWidth || host.clientWidth;
+      if (w) chart.applyOptions({ width: w });
+      chart.timeScale().fitContent();
+    }
+    if (typeof ResizeObserver !== 'undefined') {
+      heroChartRo = new ResizeObserver(function () { fit(); });
+      heroChartRo.observe(host);
+    }
+    requestAnimationFrame(function () {
+      fit();
+      setTimeout(fit, 60);
+      setTimeout(fit, 200);
+    });
+    heroChartApi = chart;
+    return { chart: chart, series: created };
+  };
+
+  /* Legacy SVG spark (kept for pick cards / fallbacks) */
+  DX.sparkPro = function (input, opts) {
+    opts = opts || {};
+    var series = Array.isArray(input) ? input : [{ vals: input, color: (opts && opts.color) || '#4A3A5C', fill: true, width: 2 }];
+    var w = opts.w || 340, h = opts.h || 136;
+    var padL = 0, padR = 10, padT = 8, padB = 24;
+    var plotW = w - padL - padR, plotH = h - padT - padB;
+    var all = [];
+    series.forEach(function (s) { all = all.concat(s.vals); });
+    var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), sp = mx - mn || 1;
+    function toPts(vals) {
+      var step = Math.max(1, Math.floor(vals.length / 80));
+      var pts = [];
+      for (var i = 0; i < vals.length; i += step) {
+        pts.push([padL + i / (vals.length - 1) * plotW, padT + plotH - (vals[i] - mn) / sp * plotH]);
+      }
+      pts.push([padL + plotW, padT + plotH - (vals[vals.length - 1] - mn) / sp * plotH]);
+      return pts;
+    }
+    function pathD(pts) {
+      return pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('');
+    }
+    var uid = 'sp' + Math.random().toString(36).slice(2, 7);
+    var grid = '';
+    for (var g = 0; g < 4; g++) {
+      var gy = padT + plotH * (g / 3);
+      var op = g === 3 ? .18 : .08;
+      grid += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + gy.toFixed(1) + '" stroke="rgba(20,18,16,' + op + ')" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+    }
+    var axisY = padT + plotH;
+    var ticks = opts.ticks;
+    if (!ticks || !ticks.length) {
+      ticks = [
+        { t: opts.leftLabel || '3月前', w: 1 },
+        { t: '', w: 0 },
+        { t: '', w: 0 },
+        { t: '', w: 0 },
+        { t: opts.rightLabel || '今', w: 1 }
+      ];
+    }
+    var axisTxt = '';
+    ticks.forEach(function (tk, ti) {
+      if (!tk || !tk.t) return;
+      var x = padL + (ti / Math.max(1, ticks.length - 1)) * plotW;
+      var primary = tk.w === 1;
+      var anchor = ti === 0 ? 'start' : ti === ticks.length - 1 ? 'end' : 'middle';
+      var fill = primary ? '#6B645C' : '#A39A90';
+      var fs = primary ? 10.5 : 9;
+      var fw = primary ? 700 : 500;
+      axisTxt += '<text x="' + x.toFixed(1) + '" y="' + (h - 5) + '" fill="' + fill + '" font-size="' + fs + '" font-weight="' + fw + '" font-family="Noto Sans SC,sans-serif" text-anchor="' + anchor + '">' + tk.t + '</text>';
+      if (!primary) {
+        axisTxt += '<line x1="' + x.toFixed(1) + '" y1="' + axisY + '" x2="' + x.toFixed(1) + '" y2="' + (axisY + 3.5) + '" stroke="rgba(20,18,16,.16)" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+      }
+    });
+    var defs = '', fills = '', lines = '', dots = '';
+    series.forEach(function (s, si) {
+      var pts = toPts(s.vals);
+      var d = pathD(pts);
+      var last = pts[pts.length - 1];
+      var color = s.color || '#4A3A5C';
+      var sw = s.width == null ? (si === 0 ? 2.2 : 1.35) : s.width;
+      if (s.fill) {
+        var id = uid + 'f' + si;
+        defs += '<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="' + color + '" stop-opacity=".18"/>' +
+          '<stop offset="1" stop-color="' + color + '" stop-opacity="0"/></linearGradient>';
+        fills += '<path class="spark-area" d="' + d + 'L' + (padL + plotW).toFixed(1) + ' ' + axisY + 'L' + padL + ' ' + axisY + 'Z" fill="url(#' + id + ')"/>';
+      }
+      lines += '<path class="spark-draw d' + si + '" pathLength="1" d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + sw + '" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+      if (si === 0) {
+        dots += '<circle class="spark-dot d' + si + '" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="5" fill="#fff" stroke="' + color + '" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+      }
+      dots += '<circle class="spark-dot d' + si + '" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="' + (si === 0 ? 2.3 : 2) + '" fill="' + color + '"/>';
+    });
+    return '<svg class="spark-pro" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="近3月资产对比走势">' +
+      '<defs>' + defs + '</defs>' +
+      grid +
+      fills + lines + dots +
+      axisTxt +
+      '</svg>';
+  };
+
   DX.donut = function (items, size, stroke) {
     var r = (size - stroke) / 2, c = 2 * Math.PI * r, off = 0, gap = 2.5;
     var segs = items.map(function (it, i) {

@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="theme-color" content="#F6F3ED" />
+<meta name="theme-color" content="#FFFFFF" />
 <title>DeanX 理财 · Wealth</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/css/app.css" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/app.css?v=g1ear" />
 </head>
 <body>
 <div class="stage-brand">
@@ -26,6 +26,10 @@
 
   <div class="phone-wrap">
     <div class="phone" id="frame">
+      <i class="phone-key mute" aria-hidden="true"></i>
+      <i class="phone-key vol-up" aria-hidden="true"></i>
+      <i class="phone-key vol-down" aria-hidden="true"></i>
+      <i class="phone-key power" aria-hidden="true"></i>
       <div class="screen" id="screen">
         <div class="statusbar" id="statusbar">
           <span class="t num">20:41</span>
@@ -43,10 +47,9 @@
             <div class="boot-ring" style="--boot-pct: 0">
               <svg viewBox="0 0 120 120" aria-hidden="true">
                 <defs>
-                  <linearGradient id="bootGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#ECDDB6"/>
-                    <stop offset="52%" stop-color="#C9A86A"/>
-                    <stop offset="100%" stop-color="#A27F45"/>
+                  <linearGradient id="bootGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#D4B878"/>
+                    <stop offset="100%" stop-color="#C9A86A"/>
                   </linearGradient>
                 </defs>
                 <circle class="boot-track" cx="60" cy="60" r="54"/>
@@ -83,9 +86,10 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/charts.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/vendor/lightweight-charts.min.js"></script>
+<script src="assets/js/data.js?v=g1ear"></script>
+<script src="assets/js/charts.js?v=g1ear"></script>
+<script src="assets/js/app.js?v=g1ear"></script>
 <script>
 (function () {
   var params = new URLSearchParams(location.search);

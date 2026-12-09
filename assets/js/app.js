@@ -180,7 +180,7 @@
   };
 
   /* ================= HOME ================= */
-  var rings = null, odo = null, pctOdo = null, homeSel = -1;
+  var rings = null, odo = null, ringOdo = null, pctOdo = null, homeSel = -1, goalsOpened = false;
   var GOALS = [
     { k: '年度收益目标', d: '已赚 ' + fmt(D.YEAR_PNL, 0) + ' / 30,000', s: '还差 ' + fmt(30000 - D.YEAR_PNL, 0) + '<br>预计 3 月达成', v: Math.round(D.YEAR_PNL / 30000 * 100), c1: '#F0C4B0', c2: '#E08A7A', ink: '#B85A4E' },
     { k: '本月定投进度', d: '已扣 3 / 4 期 · 每周一', s: '下次扣款 12-08<br>每期 1,000 元', v: 75, c1: '#EED9A0', c2: '#D4A24A', ink: '#9A6E12' },
@@ -188,162 +188,142 @@
   ];
   function renderHome() {
     var el = $('#tab-home');
+    if (DX.destroyHeroChart) DX.destroyHeroChart();
     var top = D.held.slice().sort(function (a, b) { return Math.abs(b.dayPnl) - Math.abs(a.dayPnl); }).slice(0, 5);
     var maxAbs = Math.max.apply(null, top.map(function (f) { return Math.abs(f.dayPnl); }));
+    var heroCmp = D.heroCompare(90, 90);
+    el._heroCmp = heroCmp;
     el.innerHTML =
-      ph('wm-hero-band', '顶栏暖金水印带·3x', 'hero-wm', '', 'webp') +
-      '<div class="cbar home-bar" data-cbar="8">' +
-        '<div class="brand"><span class="bm">' + logoSvg() + '</span>DeanX <em>理财</em></div>' +
-        '<div class="cbar-r">' +
-          '<button class="ibtn" data-act="toast:搜索基金、组合与主题" aria-label="搜索">' + ic('search', 22) + '</button>' +
-          '<button class="ibtn" data-act="islandmsg" aria-label="消息">' + ic('bell', 22) + '<i class="dot"></i></button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="home-body">' +
-        '<section class="hero">' +
-          '<div class="hero-meta reveal"><span class="greet">晚上好，薛鼎</span><span class="sep"></span><span class="ts">收益更新于 12-07 20:30</span></div>' +
-          '<div class="ar-stage reveal" id="arStage" aria-label="活力三环：点圆环或左右滑动查看目标">' +
-            '<canvas></canvas>' +
-            '<div class="ar-center">' +
-              '<div class="ar-face" id="arFaceT">' +
-                '<button class="rc-label" data-act="mask"><span>总资产(元)</span><span data-eye="14">' + ic('eye', 14) + '</span></button>' +
-                '<div class="rc-value num" id="rcValue"></div>' +
-                '<div class="rc-sub num" id="rcSub"></div>' +
-              '</div>' +
-              '<div class="ar-face off" id="arFaceG"><div class="ar-gk" id="arGk"></div><div class="ar-pct num"><span id="arPct"></span><i>%</i></div><div class="ar-gs" id="arGs"></div></div>' +
+      '<div class="home-gold-top">' +
+        '<div class="cbar home-bar home-bar-person home-bar-gold" data-cbar="8">' +
+          '<div class="home-hi-row">' +
+            '<button class="home-avatar" data-act="tab:me" aria-label="我的">' +
+              '<img src="assets/bitmaps/avatar-xueding.webp" alt="薛鼎" width="36" height="36" decoding="async" />' +
+            '</button>' +
+            '<div class="home-hi">' +
+              '<span class="hi-greet">晚上好</span>' +
+              '<span class="hi-name">薛鼎</span>' +
             '</div>' +
           '</div>' +
-          '<div class="ar-list" id="arList">' +
-            GOALS.map(function (g, i) {
-              return '<button class="ar-row pre" data-act="goal:' + i + '" style="--c1:' + g.c1 + ';--c2:' + g.c2 + '"><i class="dot"></i>' +
-                '<div><b>' + g.k + '</b><span>' + g.d + '</span></div>' +
-                '<div class="r num"><em data-gv>0</em>%<span>完成度</span></div><div class="mbar"><u></u></div></button>';
-            }).join('') +
+          '<div class="cbar-r">' +
+            '<button class="ibtn" data-act="islandmsg" aria-label="消息">' + ic('bell', 22) + '<i class="dot"></i></button>' +
           '</div>' +
-          '<div class="hstats reveal">' +
-            '<div class="hs"><div class="k">今日收益</div><div class="v ' + cls(D.TODAY_PNL) + '">' + money(D.TODAY_PNL, { sign: true }) + '</div></div>' +
-            '<div class="hs"><div class="k">持有收益</div><div class="v ' + cls(D.HOLD_PNL) + '">' + money(D.HOLD_PNL, { sign: true }) + '</div></div>' +
-            '<div class="hs"><div class="k">近1年收益率</div><div class="v num ' + cls(D.YEAR_RET) + '">' + pct(D.YEAR_RET) + '</div></div>' +
-          '</div>' +
-        '</section>' +
-        '<div class="quick reveal">' +
-          '<button class="qk primary" data-act="buy:011208"><span class="qi">' + ic('coinHand', 24) + '</span>买入</button>' +
-          '<button class="qk" data-act="push:calendar"><span class="qi">' + ic('cal', 24) + '</span>收益日历</button>' +
-          '<button class="qk" data-act="brief"><span class="qi">' + ic('brief', 24) + '<i class="ac"></i></span>财富简报</button>' +
-          '<button class="qk" data-act="push:trades"><span class="qi">' + ic('list', 24) + '</span>交易记录</button>' +
         '</div>' +
-        '<section class="sec reveal">' +
-          '<div class="sec-h"><h2>今日收益贡献<span class="sub">Top 5</span></h2><button class="more" data-act="tab:assets">全部持仓' + ic('chevR', 15) + '</button></div>' +
-          '<div class="card contrib">' +
-            '<div class="ctb-h"><span>持仓</span><span>拖累 · 贡献</span></div>' +
-            top.map(function (f) {
-              var w = (Math.abs(f.dayPnl) / maxAbs * 50).toFixed(1) + '%';
-              return '<button class="ctb-row" data-act="push:fund:' + f.code + '">' +
-                '<div class="ctb-n"><b>' + f.short + '</b><span>' + f.type + ' · ' + catOf(f.cat).name + '</span></div>' +
-                '<div class="ctb-bar"><i class="ctb-fill ' + (f.dayPnl >= 0 ? 'pos' : 'neg') + '" data-w="' + w + '"></i></div>' +
-                '<div class="ctb-v ' + cls(f.dayPnl) + '">' + money(f.dayPnl, { sign: true }) + '</div></button>';
-            }).join('') +
+      '</div>' +
+      '<div class="home-sheet">' +
+        '<div class="home-body">' +
+          '<section class="home-hero reveal" id="homeHero">' +
+            '<div class="hh-label">总资产(元)<button data-act="mask" aria-label="隐藏金额"><span data-eye="15">' + ic('eye', 15) + '</span></button></div>' +
+            '<div class="hh-value num" id="homeHeroVal"></div>' +
+            '<div class="hh-sub num" id="homeHeroSub"></div>' +
+            '<div class="home-chart" id="homeChart">' +
+              '<div class="lwc-mount" id="homeLwc" role="img" aria-label="近3月资产对比走势"></div>' +
+              '<div class="chart-legend">' +
+                '<span class="l0"><i></i>我的资产</span>' +
+                '<span class="l1"><i></i>沪深300</span>' +
+                '<span class="l2"><i></i>货基</span>' +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+          '<div class="hero-acts reveal">' +
+            '<button class="ha primary" data-act="buy:011208">' + ic('coinHand', 18) + '买入</button>' +
+            '<button class="ha ghost" data-act="brief">' + ic('brief', 18) + '财富简报<i class="ac"></i></button>' +
+            '<button class="ha ghost" data-act="push:trades">' + ic('list', 18) + '交易记录</button>' +
           '</div>' +
-        '</section>' +
-        '<section class="sec reveal" style="padding:0">' +
-          '<div class="sec-h" style="margin:0 20px 12px"><h2>为你精选</h2><button class="more" data-act="tab:discover">更多策略' + ic('chevR', 15) + '</button></div>' +
-          '<div class="hscroll">' +
-            D.portfolios.map(function (p) {
-              return '<button class="pick" data-act="push:portfolio:' + p.id + '">' +
-                '<div class="cov">' + ph(p.cover, '策略封面', '', 'height:100%', 'webp') + '<span class="tag glass badge">' + p.tag + '</span></div>' +
-                '<div class="b"><div class="t">' + p.name + '</div><div class="d">' + p.desc + '</div>' +
-                '<div class="m"><div><div class="v num ' + cls(p.y1) + '">' + pct(p.y1) + '</div><div class="k">近1年收益率</div></div>' +
-                '<div style="width:84px;height:34px">' + DX.spark(p.spark, 84, 34, '#B8955A', true) + '</div></div></div></button>';
-            }).join('') +
+          '<div class="goals-card thick-card reveal">' +
+            '<div class="gc-rows">' +
+              GOALS.map(function (g) {
+                return '<div class="gc-row" style="--c1:' + g.c1 + ';--c2:' + g.c2 + '">' +
+                  '<div class="n">' + g.k + '<span>' + g.d + '</span></div>' +
+                  '<div class="pct num">' + g.v + '%</div>' +
+                  '<div class="gc-bar"><u data-w="' + g.v + '%"></u></div></div>';
+              }).join('') +
+            '</div>' +
           '</div>' +
-        '</section>' +
-        '<section class="sec reveal" style="margin-top:14px">' +
-          '<button class="card brief-entry" data-act="brief">' +
-            '<div class="tx"><span class="ey">Daily Brief · 12.07</span><h3>今天，你的钱多赚了一顿<br>晚餐</h3><p>4 个章节读懂今天的收益与节奏</p><span class="go">打开简报' + ic('chevR', 14) + '</span></div>' +
-            ph('brief-ch1', '晚餐实拍', '', '', 'webp') +
-          '</button>' +
-        '</section>' +
-        '<p class="risk-foot">基金过往业绩不预示其未来表现，投资需谨慎。<br>数据仅用于产品原型演示，由 <b>DeanX 理财</b> 虚构生成。</p>' +
+          '<section class="sec reveal">' +
+            '<div class="sec-h"><h2>今日收益贡献<span class="sub">Top 5</span></h2><button class="more" data-act="tab:assets">全部持仓' + ic('chevR', 15) + '</button></div>' +
+            '<div class="card contrib thick-card">' +
+              '<div class="ctb-h"><span class="ctb-h-rank"></span><span class="ctb-h-n">持仓</span><span class="ctb-h-bar">拖累 · 贡献</span><span class="ctb-h-v"></span></div>' +
+              top.map(function (f, i) {
+                var w = (Math.abs(f.dayPnl) / maxAbs * 50).toFixed(1) + '%';
+                return '<button class="ctb-row" data-act="push:fund:' + f.code + '">' +
+                  '<span class="ctb-rank num' + (i === 0 ? ' top' : '') + '">' + (i + 1) + '</span>' +
+                  '<div class="ctb-n"><b>' + f.short + '</b><span>' + f.type + ' · ' + catOf(f.cat).name + '</span></div>' +
+                  '<div class="ctb-bar"><i class="ctb-fill ' + (f.dayPnl >= 0 ? 'pos' : 'neg') + '" data-w="' + w + '"></i></div>' +
+                  '<div class="ctb-v ' + cls(f.dayPnl) + '">' + money(f.dayPnl, { sign: true }) + '</div></button>';
+              }).join('') +
+            '</div>' +
+          '</section>' +
+          '<section class="sec reveal" style="padding:0">' +
+            '<div class="sec-h" style="margin:0 20px 12px"><h2>为你精选</h2><button class="more" data-act="tab:discover">更多策略' + ic('chevR', 15) + '</button></div>' +
+            '<div class="hscroll">' +
+              D.portfolios.map(function (p) {
+                return '<button class="pick" data-act="push:portfolio:' + p.id + '">' +
+                  '<div class="cov">' + ph(p.cover, '策略封面', '', 'height:100%', 'webp') + '<span class="tag glass badge">' + p.tag + '</span></div>' +
+                  '<div class="b"><div class="t">' + p.name + '</div><div class="d">' + p.desc + '</div>' +
+                  '<div class="m"><div><div class="v num ' + cls(p.y1) + '">' + pct(p.y1) + '</div><div class="k">近1年收益率</div></div>' +
+                  '<div style="width:84px;height:34px">' + DX.spark(p.spark, 84, 34, '#B8955A', true) + '</div></div></div></button>';
+              }).join('') +
+            '</div>' +
+          '</section>' +
+          '<p class="risk-foot">基金过往业绩不预示其未来表现，投资需谨慎。<br>数据仅用于产品原型演示，由 <b>DeanX 理财</b> 虚构生成。</p>' +
+        '</div>' +
       '</div>' +
       '<div class="skel-wrap" id="homeSkel">' +
-        '<div class="sk" style="width:160px;height:14px;margin:0 auto"></div>' +
-        '<div class="sk" style="width:300px;height:300px;border-radius:50%;margin:26px auto 0"></div>' +
-        '<div class="sk" style="height:66px;margin-top:40px;border-radius:20px"></div>' +
-        '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:22px;padding:0 10px">' + '<div class="sk" style="height:52px;border-radius:18px"></div>'.repeat(4) + '</div>' +
+        '<div class="sk" style="width:72px;height:36px;margin:4px 20px 0;border-radius:10px"></div>' +
+        '<div class="sk" style="width:120px;height:14px;margin:18px 20px 0;border-radius:8px"></div>' +
+        '<div class="sk" style="width:220px;height:40px;margin:10px 20px 0;border-radius:12px"></div>' +
+        '<div class="sk" style="height:118px;margin:14px 20px 0;border-radius:12px"></div>' +
       '</div>';
   }
 
   function setCenter() {
-    var sub = $('#rcSub');
-    if (!sub) return;
-    odo.set(fmt(D.TOTAL));
-    sub.textContent = '今日收益 ' + (state.masked ? '****' : (D.TODAY_PNL >= 0 ? '+' : '-') + fmt(D.TODAY_PNL));
-    sub.className = 'rc-sub num ' + cls(D.TODAY_PNL);
-  }
-  function showGoal(i) {
-    homeSel = i;
-    var g = GOALS[i], list = $('#arList');
-    if (g) {
-      $('#arGk').textContent = g.k;
-      $('#arGs').innerHTML = g.s; $('#arGs').style.color = g.ink;
-      pctOdo.set(String(g.v));
-      vib(6);
+    if (odo) odo.set(fmt(D.TOTAL));
+    var dayRet = D.TODAY_PNL / (D.TOTAL - D.TODAY_PNL) * 100;
+    var amt = state.masked ? '****' : ((D.TODAY_PNL >= 0 ? '+' : '-') + fmt(D.TODAY_PNL));
+    var ret = state.masked ? '****' : pct(dayRet);
+    var sub = $('#homeHeroSub');
+    if (sub) {
+      sub.className = 'hh-sub num ' + cls(D.TODAY_PNL);
+      sub.innerHTML = '<span>今日 ' + amt + '</span><i class="dot"></i><span>' + ret + '</span>';
     }
-    $('#arFaceT').classList.toggle('off', i >= 0);
-    $('#arFaceG').classList.toggle('off', i < 0);
-    list.classList.toggle('has', i >= 0);
-    $$('.ar-row', list).forEach(function (r, j) { r.classList.toggle('on', j === i); });
-  }
-  function countInt(el, to, dur) {
-    var t0 = performance.now();
-    (function step(now) {
-      var t = Math.min(1, (now - t0) / dur);
-      el.textContent = t < 1 ? Math.round(to * (1 - Math.pow(2, -10 * t))) : to;
-      if (t < 1) requestAnimationFrame(step);
-    })(t0);
-  }
-  function introRings() {
-    showGoal(-1);
-    rings.intro();
-    odo.set(fmt(D.TOTAL).replace(/\d/g, '0'));
-    setTimeout(setCenter, 60);
-    $$('.ar-row', $('#arList')).forEach(function (r, i) {
-      r.classList.add('pre'); r.querySelector('u').style.width = '0'; r.querySelector('[data-gv]').textContent = '0';
-      setTimeout(function () {
-        r.classList.remove('pre');
-        r.querySelector('u').style.width = GOALS[i].v + '%';
-        countInt(r.querySelector('[data-gv]'), GOALS[i].v, 900);
-      }, 420 + i * 110);
-    });
   }
 
   function mountHome() {
-    odo = new Odo($('#rcValue'));
-    pctOdo = new Odo($('#arPct'));
-    rings = new DX.ActRings($('#arStage'), { goals: GOALS, onSelect: showGoal });
+    odo = new Odo($('#homeHeroVal'));
+    rings = null; ringOdo = null; pctOdo = null; homeSel = -1; goalsOpened = false;
+    var host = $('#homeLwc'), tab = $('#tab-home'), cmp = tab && tab._heroCmp;
+    if (host && cmp && DX.mountHeroChart) DX.mountHeroChart(host, cmp, { height: 168 });
   }
-  function focusGoal(i) {
-    i = i === homeSel ? -1 : i;
-    rings.select(i, true);
-    showGoal(i);
+  function playHeroWow() {
+    var hero = $('#homeHero'), chart = $('#homeChart');
+    if (hero) hero.classList.add('is-wow');
+    if (!chart) return;
+    if (REDUCED) { chart.classList.add('is-in'); return; }
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { chart.classList.add('is-in'); });
+    });
   }
   function bootHome() {
     var skel = $('#homeSkel');
-    if (!skel) {
+    function after() {
       reveal($('#tab-home'));
-      introRings();
+      /* Remount chart after splash so width is final and LWC is ready */
+      var host = $('#homeLwc'), tab = $('#tab-home'), cmp = tab && tab._heroCmp;
+      if (host && cmp && DX.mountHeroChart) DX.mountHeroChart(host, cmp, { height: 168 });
+      if (odo) {
+        odo.set(fmt(D.TOTAL).replace(/\d/g, '0'));
+        setTimeout(function () { setCenter(); playHeroWow(); }, 80);
+      } else playHeroWow();
       growBars($('#tab-home'));
       setTimeout(islandLive, REDUCED ? 200 : 1100);
-      return;
     }
+    if (!skel) { after(); return; }
     setTimeout(function () {
       skel.classList.add('done');
       setTimeout(function () { skel.remove(); }, 450);
-      reveal($('#tab-home'));
-      introRings();
-      growBars($('#tab-home'));
-      setTimeout(islandLive, REDUCED ? 200 : 1100);
-    }, REDUCED ? 50 : 750);
+      after();
+    }, REDUCED ? 50 : 200);
   }
 
   /* ================= Boot splash ================= */
@@ -374,19 +354,35 @@
       'assets/bitmaps/cover-strategy-global.webp',
       'assets/bitmaps/cover-strategy-steady.webp',
       'assets/bitmaps/cover-strategy-cash.webp',
+      'assets/bitmaps/avatar-xueding.webp',
       'assets/bitmaps/tab-home-on.svg',
-      'assets/bitmaps/coin-hand.svg'
+      'assets/bitmaps/coin-hand.svg',
+      'assets/bitmaps/logo-cmb.svg',
+      'assets/bitmaps/logo-cash.svg',
+      'assets/bitmaps/logo-cmb.png'
     ];
+  }
+  function waitForLwc() {
+    return new Promise(function (resolve) {
+      if (window.LightweightCharts && LightweightCharts.createChart) { resolve(); return; }
+      var n = 0, iv = setInterval(function () {
+        n += 1;
+        if ((window.LightweightCharts && LightweightCharts.createChart) || n > 80) {
+          clearInterval(iv); resolve();
+        }
+      }, 50);
+    });
   }
   function preloadCritical(onProgress) {
     var urls = criticalAssetUrls();
-    var total = urls.length + 1;
+    var total = urls.length + 2;
     var done = 0;
     function bump() { done += 1; if (onProgress) onProgress(done / total); }
     if (onProgress) onProgress(0);
     var fontP = (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(bump, bump);
+    var lwcP = waitForLwc().then(bump);
     var imgPs = urls.map(function (u) { return preloadUrl(u).then(bump); });
-    return Promise.all([fontP].concat(imgPs));
+    return Promise.all([fontP, lwcP].concat(imgPs));
   }
   function dismissBootSplash() {
     return new Promise(function (resolve) {
@@ -417,21 +413,16 @@
       if (hint) hint.textContent = hints[hi];
     }, 900);
     var t0 = performance.now();
-    var minMs = 1000;
-    var maxMs = 6000;
-    var settled = false;
-    var work = preloadCritical(function (pct) {
-      setBootProgress(Math.min(0.96, pct * 0.96));
-    }).then(function () { settled = true; });
-    return Promise.race([
-      work.then(function () {
-        var remain = Math.max(0, minMs - (performance.now() - t0));
-        return remain ? new Promise(function (r) { setTimeout(r, remain); }) : null;
-      }),
-      new Promise(function (r) { setTimeout(r, maxMs); })
-    ]).then(function () {
+    var minMs = 900;
+    return preloadCritical(function (pct) {
+      setBootProgress(Math.min(0.98, pct * 0.98));
+    }).then(function () {
+      var remain = Math.max(0, minMs - (performance.now() - t0));
+      return remain ? new Promise(function (r) { setTimeout(r, remain); }) : null;
+    }).then(function () {
       clearInterval(hintIv);
-      if (hint) hint.textContent = settled ? '就绪' : '进入原型';
+      if (hint) hint.textContent = '就绪';
+      setBootProgress(1);
       return dismissBootSplash();
     });
   }
@@ -475,23 +466,26 @@
         '<button class="ibtn" data-act="mask" aria-label="隐藏金额"><span data-eye="22">' + ic('eye', 22) + '</span></button>' +
         '<button class="ibtn" data-act="push:trades" aria-label="交易记录">' + ic('list', 22) + '</button></div></div>' +
       '<h1 class="ltitle">资产<small>更新于 12-07 20:30</small></h1>' +
-      '<div class="card sum-card reveal"><div class="wm"></div>' +
-        '<div class="k">总资产(元)<button data-act="mask"><span data-eye="15">' + ic('eye', 15) + '</span></button></div>' +
-        '<div class="big">' + money(D.TOTAL) + '</div>' +
-        '<div class="sum-grid">' +
-          '<div><div class="k">今日收益</div><div class="v ' + cls(D.TODAY_PNL) + '">' + money(D.TODAY_PNL, { sign: true }) + '</div></div>' +
-          '<div><div class="k">持有收益</div><div class="v ' + cls(D.HOLD_PNL) + '">' + money(D.HOLD_PNL, { sign: true }) + '</div></div>' +
-          '<div><div class="k">近1年收益</div><div class="v ' + cls(D.YEAR_PNL) + '">' + money(D.YEAR_PNL, { sign: true }) + '</div></div>' +
-        '</div></div>' +
-      '<section class="sec reveal" style="margin-top:16px"><div class="card mt-card">' +
+      '<div class="asset-hero reveal">' +
+        '<div class="ah-glass">' +
+          '<div class="ah-k">总览<button data-act="mask" aria-label="隐藏金额"><span data-eye="15">' + ic('eye', 15) + '</span></button></div>' +
+          '<div class="ah-grid">' +
+            '<div><div class="k">今日收益</div><div class="v ' + cls(D.TODAY_PNL) + '">' + money(D.TODAY_PNL, { sign: true }) + '</div></div>' +
+            '<div><div class="k">持有收益</div><div class="v ' + cls(D.HOLD_PNL) + '">' + money(D.HOLD_PNL, { sign: true }) + '</div></div>' +
+            '<div><div class="k">近1年收益</div><div class="v ' + cls(D.YEAR_PNL) + '">' + money(D.YEAR_PNL, { sign: true }) + '</div></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ah-foil"><div class="lab">TOTAL ASSETS</div><div class="big num">' + money(D.TOTAL) + '</div></div>' +
+      '</div>' +
+      '<section class="sec reveal" style="margin-top:16px"><div class="card mt-card thick-card">' +
         '<div class="mt-top"><div><h3>收益曲线</h3><p>累计收益走势</p></div>' +
-          '<div class="seg" data-seg="mrange">' + RANGES.map(function (r) { return '<button data-act="mrange:' + r.n + '" class="' + (r.n === mRange ? 'on' : '') + '">' + r.k + '</button>'; }).join('') + '<i class="seg-ind"></i></div></div>' +
+          '<div class="seg glass-chip mt-range" data-seg="mrange">' + RANGES.map(function (r) { return '<button data-act="mrange:' + r.n + '" class="' + (r.n === mRange ? 'on' : '') + '">' + r.k + '</button>'; }).join('') + '<i class="seg-ind"></i></div></div>' +
         '<div class="mt-total" id="mtTotal"></div>' +
         '<div class="mt-canvas-wrap"><canvas id="mtCanvas"></canvas><div class="mt-tip" id="mtTip"></div></div>' +
         '<div class="mt-legend"><span class="tot"><i></i>合计</span>' + D.cats.map(function (c) { return '<button data-act="mcmp:' + c.id + '"><i style="background:' + c.color + '"></i>' + c.name + '</button>'; }).join('') + '</div>' +
       '</div></section>' +
       '<section class="sec reveal"><div class="sec-h"><h2>资产配置</h2><span class="sub">点击类别展开</span></div>' +
-        '<div class="card alloc">' +
+        '<div class="card alloc thick-card">' +
           '<div class="al-bar">' + D.cats.map(function (c) { return '<span style="flex-grow:' + c.share + ';background:' + c.color + '"></span>'; }).join('') + '</div>' +
           D.cats.map(function (c) {
             return '<button class="al-row" data-act="alc:' + c.id + '"><i style="background:' + c.color + '"></i>' +
@@ -605,19 +599,18 @@
     var el = $('#tab-me');
     el.innerHTML =
       '<div class="cbar" data-cbar="44"><div class="cbar-t">我的</div><div class="cbar-r"><button class="ibtn" data-act="islandmsg">' + ic('bell', 22) + '<i class="dot"></i></button><button class="ibtn" data-act="toast:设置">' + ic('gear', 22) + '</button></div></div>' +
-      '<div class="me-head reveal"><div class="avatar"><span>薛</span></div><div><h2>薛鼎</h2><p><span class="tag gold">稳健型 C3</span>已陪伴你 486 天</p></div></div>' +
-      '<div class="mcard-wrap reveal"><div class="mcard" id="mcard"><div class="glare"></div>' +
-        '<div class="mt"><div><div class="lv">DEANX · GOLD MEMBER</div><div class="nm">Xue Ding</div></div><div class="chip-g"></div></div>' +
-        '<div class="mb"><div><div class="k">会员编号</div><div class="v num">8826 0917 1207</div></div><div class="pts"><div class="k">成长值</div><div class="v num">12,860</div></div></div>' +
-      '</div></div>' +
-      '<div class="card mstats reveal"><button data-act="toast:3 个定投计划进行中"><div class="v num">3</div><div class="k">定投计划</div></button><button data-act="push:trades"><div class="v num">6</div><div class="k">近30天交易</div></button><button data-act="toast:2 张申购费 1 折券可用"><div class="v num">2</div><div class="k">优惠券</div></button></div>' +
-      '<div class="card menu reveal">' +
+      '<div class="me-id thick-card reveal">' +
+        '<div class="avatar"><img src="assets/bitmaps/avatar-xueding.webp" alt="薛鼎" width="52" height="52" decoding="async" /></div>' +
+        '<div><h2>薛鼎</h2><div class="meta"><span class="tag">稳健型 C3</span><span class="days">已陪伴 486 天</span></div></div>' +
+      '</div>' +
+      '<div class="mstats thick-card reveal"><button data-act="toast:3 个定投计划进行中"><div class="v num">3</div><div class="k">定投计划</div></button><button data-act="push:trades"><div class="v num">6</div><div class="k">近30天交易</div></button><button data-act="toast:2 张申购费 1 折券可用"><div class="v num">2</div><div class="k">优惠券</div></button></div>' +
+      '<div class="menu reveal">' +
         menuItem('list', '交易记录', '', 'push:trades') +
         menuItem('repeat', '我的定投', '每周一扣款', 'toast:定投管理在演示中未开放') +
         menuItem('card', '银行卡', '2 张', 'toast:招商银行 0921 · 工商银行 3318') +
         menuItem('shield', '风险测评', '稳健型 · 2026-06', 'toast:测评结果有效期至 2027-06') +
       '</div>' +
-      '<div class="card menu reveal">' +
+      '<div class="menu reveal">' +
         menuItem('bell', '消息中心', '<span class="x badge">2</span>', 'push:messages', true) +
         menuItem('eye', '隐私模式', '<span class="x" id="privX">' + (state.masked ? '已开启' : '未开启') + '</span>', 'mask', true) +
         menuItem('help', '帮助与客服', '7×24 小时', 'toast:客服在演示中未开放') +
@@ -629,19 +622,7 @@
   function menuItem(icon, t, x, act, raw) {
     return '<button class="mi" data-act="' + act + '"><span class="mic">' + ic(icon, 18) + '</span><span class="t">' + t + '</span>' + (raw ? x : '<span class="x">' + x + '</span>') + ic('chevR', 16, 'chev') + '</button>';
   }
-  function mountMe() {
-    var card = $('#mcard');
-    if (!card) return;
-    card.addEventListener('pointermove', function (e) {
-      var r = card.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      card.style.transition = 'transform .1s';
-      card.style.transform = 'rotateY(' + ((x - .5) * 14) + 'deg) rotateX(' + ((.5 - y) * 12) + 'deg)';
-      card.style.setProperty('--gx', (x * 100) + '%');
-      card.style.setProperty('--gy', (y * 100) + '%');
-    });
-    card.addEventListener('pointerleave', function () { card.style.transition = ''; card.style.transform = ''; });
-  }
+  function mountMe() { /* identity card is static */ }
 
   /* ================= Tab routing ================= */
   var TAB_MOUNT = { home: null, assets: mountAssets, discover: mountDiscover, me: mountMe };
@@ -650,6 +631,12 @@
     var b = $('.tb[data-tab="home"]');
     if (!b) return;
     b.innerHTML = (on ? HOME_ON : ic('home', 26)) + '首页';
+  }
+  function syncHomeGoldChrome() {
+    var screen = $('.screen');
+    if (!screen) return;
+    var onHome = state.tab === 'home' && !stack.length && !state.briefOpen;
+    screen.classList.toggle('is-home-gold', onHome);
   }
   function goTab(tab) {
     state.tab = tab;
@@ -663,6 +650,7 @@
       if (tab !== 'home') reveal(page);
     }
     $$('.seg', page).forEach(initSeg);
+    syncHomeGoldChrome();
     annotate(tab);
   }
 
@@ -692,6 +680,7 @@
     });
     if (def.mount) entry.cleanup = def.mount(pg, arg) || null;
     setTimeout(function () { reveal(pg); growBars(pg); $$('.seg', pg).forEach(initSeg); }, instant ? 0 : 120);
+    syncHomeGoldChrome();
     annotate(name);
     return pg;
   }
@@ -703,6 +692,7 @@
     top.el.classList.remove('on'); prev.classList.remove('under');
     top.cleanup && top.cleanup();
     setTimeout(function () { top.el.remove(); prev.style.transition = ''; }, instant ? 0 : 460);
+    syncHomeGoldChrome();
     annotate(stack.length ? stack[stack.length - 1].name : state.tab);
   }
   function popAll(instant) { while (stack.length) pop(instant); }
@@ -1157,34 +1147,34 @@
       item = { name: f.name, code: f.code, risk: f.risk, rate: f.cat === 'money' ? 0 : 0.0015, nav: f.nav, money: f.cat === 'money', y7: f.yield7 };
     }
     var s = { amt: '5000', agree: false, prefer: true };
+    var actLabel = item.money ? '转入' : '买入';
     var sh = openSheet(
-      '<div class="sh-head"><div><div class="tt">' + (item.money ? '转入' : '买入') + '</div><div class="st2">' + item.name + '<span class="tag risk">' + item.risk + '</span></div></div><button class="ibtn" data-act="sheetclose" aria-label="关闭">' + ic('close', 22) + '</button></div>' +
-      '<div class="sh-body">' +
-        '<div class="amt-box"><span class="cur">¥</span><span class="av num" data-av></span><i class="caret"></i><button class="all" data-b="all">全部活期+</button></div>' +
+      '<div class="sh-head buy-head"><div><div class="tt">' + actLabel + '</div><div class="st2">' + item.name + '<span class="tag risk">' + item.risk + '</span></div></div><button class="ibtn" data-act="sheetclose" aria-label="关闭">' + ic('close', 22) + '</button></div>' +
+      '<div class="sh-body buy-body">' +
+        '<div class="amt-box"><span class="cur">¥</span><span class="av num" data-av></span><i class="caret"></i><button class="all" data-b="all">全部</button></div>' +
         '<div class="amt-hint" data-hint></div>' +
         '<div class="qamt">' + [1000, 5000, 10000, 20000].map(function (v) { return '<button data-q="' + v + '" class="num">' + (v >= 10000 ? v / 10000 + '万' : fmt(v, 0)) + '</button>'; }).join('') + '</div>' +
         '<div class="rng"><div class="tr"><i data-fill></i></div><input type="range" min="0" max="30000" step="100" data-rng aria-label="金额滑杆"></div>' +
-        '<div class="rng-marks" style="display:flex;justify-content:space-between;font-size:10px;color:var(--ink-4);font-weight:600"><span>0</span><span>1万</span><span>2万</span><span>3万</span></div>' +
-        '<div class="flow" data-flow>' +
-          '<span class="flow-cap" data-cap="1" style="left:0"><b>1</b>钱从哪来</span><span class="flow-cap" data-cap="2" style="left:150px"><b>2</b>汇聚买入</span><span class="flow-cap" data-cap="3" style="left:278px"><b>3</b>开始赚钱</span>' +
-          '<svg viewBox="0 0 350 138"><path class="base" d="' + FLOW_P[0] + '" stroke-width="2"/><path class="base" d="' + FLOW_P[1] + '" stroke-width="2"/><path class="base" d="' + FLOW_P[2] + '" stroke-width="2"/>' +
-          '<path class="fb" data-b1 d="' + FLOW_P[0] + '"/><path class="fb" data-b2 d="' + FLOW_P[1] + '"/><path class="fb" data-b3 d="' + FLOW_P[2] + '"/><g data-pulses></g></svg>' +
-          '<div class="fnode src" data-n1 style="left:0;top:18px;width:116px;height:52px"><div class="l"><i style="background:var(--gold-grad)"></i><span>活期+ 余额 <em data-r1></em></span></div><div class="v num" data-v1></div></div>' +
-          '<div class="fnode src" data-n2 style="left:0;top:86px;width:116px;height:52px"><div class="l"><i style="background:#C23A3A"></i>招商银行 0921</div><div class="v num" data-v2></div></div>' +
-          '<div class="fnode tgt" data-n3 style="left:150px;top:44px;width:104px;height:68px"><div class="l">' + (item.money ? '转入' : '买入') + ' · 预计份额</div><div class="v num" data-v3></div><div class="l sm" data-v4></div></div>' +
-          '<div class="fnode earn" data-n4 style="left:278px;top:44px;width:72px;height:68px">' + ic('trend', 16) + '<div class="v num">12-09</div><div class="l sm">起计收益</div></div>' +
+        '<div class="rng-marks"><span>0</span><span>1万</span><span>2万</span><span>3万</span></div>' +
+        '<div class="buy-sec">' +
+          '<div class="buy-sec-h"><span>支付</span><button class="sw2 on" data-b="prefer" aria-label="优先活期+"></button></div>' +
+          '<div class="pay-list">' +
+            '<div class="pay-row" data-n1><span class="k"><img class="pay-logo pay-logo-cash" src="assets/bitmaps/logo-cash.svg?v=sora1" alt="" width="20" height="20" />活期+ <em data-r1></em></span><b class="num" data-v1></b></div>' +
+            '<div class="pay-row" data-n2><span class="k"><img class="pay-logo pay-logo-cmb" src="assets/bitmaps/logo-cmb.svg?v=sora1" alt="招商银行" width="18" height="18" />招商银行 0921</span><b class="num" data-v2></b></div>' +
+          '</div>' +
+          '<p class="pay-tip">优先使用活期+，不足部分由储蓄卡支付</p>' +
         '</div>' +
-        '<div class="flow-opt"><span>优先使用活期+ 余额，不足部分由储蓄卡支付</span><button class="sw2 on" data-b="prefer" aria-label="优先活期+"></button></div>' +
+        '<div class="buy-sec">' +
+          '<div class="buy-sec-h"><span>预估</span></div>' +
+          '<div class="pay-list">' +
+            '<div class="pay-row"><span class="k">预计份额</span><b class="num" data-v3>—</b></div>' +
+            '<div class="pay-row"><span class="k" data-v4></span><b class="num muted">12-09 起计收益</b></div>' +
+          '</div>' +
+        '</div>' +
         '<button class="agree" data-b="agree"><span class="ck">' + ic('check', 11) + '</span><span>我已阅读并同意<a>《基金合同》</a><a>《招募说明书》</a>及<a>《风险揭示书》</a>，知晓该产品为' + riskName(item.risk) + '等级</span></button>' +
       '</div>' + keypadHTML(false), 'buy');
     var av = $('[data-av]', sh), hint = $('[data-hint]', sh), rng = $('[data-rng]', sh), fill = $('[data-fill]', sh), ok = $('.k-ok', sh);
-    var pulse = new FlowPulse(sh), lastV = null, burstT = 0, lastChange = 0, busy = false;
-    var hb = setInterval(function () {
-      if (!sh.isConnected) { clearInterval(hb); pulse.kill(); return; }
-      if (busy || performance.now() - lastChange < 1800) return;
-      var c = calc(); pulse.burst(srcOf(c), 1);
-    }, 2600);
-    function srcOf(c) { var r = []; if (c.cash > 0) r.push(0); if (c.card > 0) r.push(1); return c.v >= 10 && !c.over ? r : []; }
+    var busy = false;
     function calc() {
       var v = parseFloat(s.amt || '0') || 0;
       var cash = s.prefer ? Math.min(v, D.CASH_AVAIL) : 0, card = Math.max(0, v - cash);
@@ -1200,27 +1190,17 @@
       } else { av.textContent = '0.00'; av.classList.add('ph0'); }
       if (c.v > 0 && c.v < 10) hint.innerHTML = '<span class="warn">最低买入金额 10.00 元</span>';
       else if (c.over) hint.innerHTML = '<span class="warn">储蓄卡单笔限额 5 万元，请调整金额</span>';
-      else hint.innerHTML = item.rate ? '<span>预估手续费 ¥' + fmt(c.fee) + '</span><span>费率 <s>1.50%</s> ' + (item.rate * 100).toFixed(2) + '%</span>' : '<span>0 手续费 · 随时可取</span><span>预计 12-09 开始计收益</span>';
-      tweenNum($('[data-v1]', sh), c.cash, function (x) { return '¥' + fmt(x); });
-      tweenNum($('[data-r1]', sh), D.CASH_AVAIL - c.cash, function (x) { return fmt(x, 0); });
-      tweenNum($('[data-v2]', sh), c.card, function (x) { return '¥' + fmt(x); });
-      var n1 = $('[data-n1]', sh), n2 = $('[data-n2]', sh), v3 = $('[data-v3]', sh);
-      n1.classList.toggle('act', c.cash > 0); n1.classList.toggle('off', !(c.cash > 0));
-      n2.classList.toggle('act', c.card > 0); n2.classList.toggle('off', !(c.card > 0));
-      $('[data-n4]', sh).classList.toggle('act', c.v >= 10 && !c.over);
+      else hint.innerHTML = item.rate ? '<span>预估手续费 ¥' + fmt(c.fee) + '</span><span>费率 <s>1.50%</s> ' + (item.rate * 100).toFixed(2) + '%</span>' : '<span>0 手续费 · 随时可取</span>';
+      $('[data-v1]', sh).textContent = '¥' + fmt(c.cash);
+      $('[data-r1]', sh).textContent = '余 ¥' + fmt(D.CASH_AVAIL - c.cash, 0);
+      $('[data-v2]', sh).textContent = '¥' + fmt(c.card);
+      var n1 = $('[data-n1]', sh), n2 = $('[data-n2]', sh);
+      n1.classList.toggle('off', !(c.cash > 0));
+      n2.classList.toggle('off', !(c.card > 0));
       var shares = c.v ? (c.v - c.fee) / item.nav : 0;
-      if (c.v) tweenNum(v3, shares, function (x) { return fmt(x) + ' 份'; }); else { v3._v = 0; v3.textContent = '—'; }
-      v3.classList.toggle('long', fmt(shares).length > 9);
+      var v3 = $('[data-v3]', sh);
+      v3.textContent = c.v ? fmt(shares) + ' 份' : '—';
       $('[data-v4]', sh).textContent = item.money ? '七日年化 ' + (item.y7 || 1.86).toFixed(2) + '%' : '净值 ' + item.nav.toFixed(4);
-      $('[data-b1]', sh).style.strokeWidth = c.cash > 0 ? 3 + c.cash / Math.max(c.v, 1) * 9 : 0;
-      $('[data-b2]', sh).style.strokeWidth = c.card > 0 ? 3 + c.card / Math.max(c.v, 1) * 9 : 0;
-      $('[data-b3]', sh).style.strokeWidth = c.v >= 10 && !c.over ? 9 : 0;
-      if (lastV !== null && c.v !== lastV) {
-        lastChange = performance.now();
-        clearTimeout(burstT);
-        burstT = setTimeout(function () { pulse.burst(srcOf(calc()), 2); }, 140);
-      }
-      lastV = c.v;
       rng.value = Math.min(c.v, 30000);
       fill.style.width = (Math.min(c.v, 30000) / 30000 * 100) + '%';
       $$('[data-q]', sh).forEach(function (b) { b.classList.toggle('on', +b.dataset.q === c.v); });
@@ -1256,17 +1236,10 @@
         vib(20); toast('请先阅读并同意相关协议'); return;
       }
       if (busy) return;
-      busy = true; ok.disabled = true;
-      var caps = $$('[data-cap]', sh);
-      caps.forEach(function (x) { x.classList.remove('lit'); });
-      pulse.burst(srcOf(c), 3);
-      caps[0].classList.add('lit'); vib(6);
-      setTimeout(function () { caps[1].classList.add('lit'); vib(6); }, 520);
-      setTimeout(function () { caps[2].classList.add('lit'); vib(10); }, 980);
-      setTimeout(function () { busy = false; ok.disabled = false; openPwd(item, c); }, 1450);
+      busy = true; ok.disabled = true; vib(8);
+      setTimeout(function () { busy = false; ok.disabled = false; openPwd(item, c); }, 220);
     }
     update();
-    setTimeout(function () { pulse.burst(srcOf(calc()), 2); }, 520);
     annotate('buy');
   }
 
@@ -1354,6 +1327,7 @@
     }, { root: track, threshold: .55 });
     chs.forEach(function (c) { io.observe(c); });
     el._io = io;
+    syncHomeGoldChrome();
     annotate('brief');
   }
   function countUp(el, to) {
@@ -1372,6 +1346,7 @@
     if (instant) el.style.transition = 'none';
     el.classList.remove('on');
     setTimeout(function () { el.remove(); }, instant ? 0 : 620);
+    syncHomeGoldChrome();
     annotate(stack.length ? stack[stack.length - 1].name : state.tab);
   }
 
@@ -1381,11 +1356,11 @@
     vib(5);
     refreshMoney();
     setCenter();
-    if (homeSel >= 0) pctOdo.set(String(GOALS[homeSel].v));
+    if (homeSel >= 0 && pctOdo) pctOdo.set(String(GOALS[homeSel].v));
     var px = $('#privX'); if (px) px.textContent = state.masked ? '已开启' : '未开启';
     if (state.mounted.assets) setMtTotal();
     stack.forEach(function (s) { s.el._rerender && s.el._rerender(); });
-    var v = $('#rcValue');
+    var v = $('#homeHeroVal') || $('#rcValue');
     if (v && v.animate && !REDUCED) v.animate([{ filter: 'blur(6px)', opacity: .3 }, { filter: 'blur(0)', opacity: 1 }], { duration: 360, easing: 'ease-out' });
     toast(state.masked ? '已隐藏金额' : '已显示金额');
   }
@@ -1400,7 +1375,6 @@
       case 'mask': toggleMask(); break;
       case 'toast': toast(v); break;
       case 'islandmsg': vib(8); islandUnread(); break;
-      case 'goal': focusGoal(+v); break;
       case 'mcmp':
         var on = el.classList.contains('on');
         $$('.mt-legend button').forEach(function (b) { b.classList.remove('on'); });
@@ -1470,7 +1444,7 @@
   /* ================= Demo shell ================= */
   var ROUTES = [
     { h: '主演示路径' },
-    { id: 'home', n: '1', t: '首页 · 活力三环', run: function () { goTab('home'); setTimeout(function () { rings && introRings(); }, 400); } },
+    { id: 'home', n: '1', t: '首页 · 资产首屏', run: function () { goTab('home'); } },
     { id: 'brief', n: '2', t: '财富简报', run: function () { goTab('home'); setTimeout(openBrief, 250); } },
     { id: 'assets', n: '3', t: '资产 · 收益曲线', run: function () { goTab('assets'); } },
     { id: 'calendar', n: '4', t: '收益日历 · 长按', run: function () { goTab('assets'); push('calendar'); } },
@@ -1479,7 +1453,7 @@
     { h: '更多页面' },
     { id: 'discover', n: 'D', t: '发现 · 策略货架', run: function () { goTab('discover'); } },
     { id: 'portfolio', n: 'P', t: '组合详情', run: function () { goTab('discover'); push('portfolio', 'growth'); } },
-    { id: 'me', n: 'M', t: '我的 · 会员卡', run: function () { goTab('me'); } },
+    { id: 'me', n: 'M', t: '我的 · 账户', run: function () { goTab('me'); } },
     { id: 'messages', n: 'N', t: '消息中心', run: function () { goTab('me'); push('messages'); } }
   ];
   function renderDemoNav() {
@@ -1508,14 +1482,14 @@
   }
 
   var ANNO = {
-    home: { k: '首页', t: '活力三环', li: ['顶栏水印带 / 精选封面 / Brief 均为 Figma 3× 裁切 WebP，按可见框还原', '底栏选中：金渐变房屋图标 + #8F6E35 文案；白底 84% 毛玻璃', '铃铛红点 #C93B4E，外圈 #FCE8BD；简报角标红点全站统一', '为你精选仍横向滑动；三环保持可交互 canvas', '点卡片或圆环联动；左右滑动轮换目标；点中心回到总资产'] },
-    assets: { k: '资产', t: '收益曲线', li: ['累计收益以平滑曲线 + 金色渐变面积呈现，终点呼吸光点', '切换 1月/3月/6月/1年 时曲线平滑变形', '点下方类别胶囊，叠加该类收益虚线做对比，再点取消', '在图上按住横向拖动查看任意一天', '资产配置按类别展开查看持仓（手风琴）'] },
+    home: { k: '首页', t: '东财式金顶 + 白卡', li: ['顶区 #F2A059 仅人物栏；内容区纯白底', '白卡上圆角承接总资产、走势与下方内容', '我的资产线香槟金细线；对照线弱化；左右贴边', '启动页资源齐备再进首页；Sora 数字；招行白 M + 香槟金钱包'] },
+    assets: { k: '资产', t: '拟物资产卡', li: ['顶部：上玻璃信息 / 下金箔厚缘总资产', '收益曲线与配置用厚卡片承托', '类别色差拉开：股指红、混合金、债券褐、货币浅金、组合墨黑', '区间切换为毛玻璃条'] },
     discover: { k: '发现', t: '策略货架', li: ['大封面轮播带视差与分页指示', '组合策略含近1年、最大回撤、建议持有与迷你走势', '筛选标签即时过滤策略列表', '封面均为可替换位图位'] },
-    me: { k: '我的', t: '会员卡与设置', li: ['香槟金会员卡随指针倾斜，高光跟随', '隐私模式全局生效：所有金额同步脱敏', '消息、交易记录、关于页均可进入'] },
+    me: { k: '我的', t: '身份与设置', li: ['中性厚卡展示姓名/风险/陪伴天数，不展示资产', '分组菜单使用毛玻璃厚卡片', '隐私模式全局脱敏'] },
     fund: { k: '二级页', t: '基金详情', li: ['大标题随滚动收进导航栏', '净值走势与业绩基准对比，可切换区间、按住读数', '持有信息、同类排名、基金经理', '左边缘右滑返回'] },
     portfolio: { k: '二级页', t: '组合详情', li: ['头图位图 + 毛玻璃返回键，滚动后导航栏实体化', '环形配置图按成分依次绘制，点图例高亮单项', '成分基金可继续下钻到基金详情'] },
     calendar: { k: '二级页', t: '收益日历', li: ['莫兰迪渐变热力格：烟粉为盈利、灰绿为亏损，颜色越深金额越大', '长按出现浮层，按住不放在格子间滑动连续查看', '左右滑动或箭头切换月份', '下方卡片展示当日收益贡献拆分'] },
-    buy: { k: '交易', t: '买入 · 账户分流', li: ['自绘数字键盘、快捷金额与滑杆三种输入方式联动', '资金像脉冲一样从来源卡片流向份额卡片：来源余额递减、份额递增', '超出活期+ 余额时自动分成两路，金带粗细即占比', '下方三步叙事：钱从哪来 → 汇聚买入 → 12-09 开始赚钱，确认时依次点亮', '输入 6 位密码 → 安全提交 → 结果页票据与时间线'] },
+    buy: { k: '交易', t: '买入', li: ['大金额为主视觉，快捷额 + 滑杆联动输入', '支付拆成活期+ / 储蓄卡两行清单，可切换优先活期+', '预估份额与起息日分行展示，无资金流动画', '勾选协议后键盘确认 → 密码 → 结果页'] },
     brief: { k: '沉浸层', t: '财富简报', li: ['点击首页入口打开的全屏故事流，整屏吸附翻页', '右侧进度指示，每章进入时数字滚动、柱状生长', '最后一章生成分享卡：微缩放 + 光泽扫过'] },
     messages: { k: '二级页', t: '消息中心', li: ['分段切换通知与活动', '活动为空时展示插画空态'] },
     trades: { k: '二级页', t: '交易记录', li: ['确认中的交易以金色标记', '点击进入对应基金'] },
@@ -1527,7 +1501,7 @@
     if (!a) return;
     $('#annoCol').innerHTML =
       '<div class="anno"><div class="k">' + a.k + '</div><strong>' + a.t + '</strong><ul>' + a.li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
-      '<div class="anno"><div class="k">Design System</div><strong>香槟金 × 墨黑 · 年轻财富</strong><p>主色 #C9A86A，正文墨黑 #1D1B18，底色象牙白。涨红跌绿遵循国内习惯；数字一律等宽字形。打开左下“位图标注”可查看所有可替换位图位置。</p></div>';
+      '<div class="anno"><div class="k">Design System</div><strong>香槟金 × 墨黑 · 年轻财富</strong><p>主色 #C9A86A，正文墨黑 #1D1B18，底色纯白 #FFFFFF；首页顶区 #F2A059，走势主线香槟金。涨红跌绿遵循国内习惯；数字一律等宽字形。打开左下“位图标注”可查看所有可替换位图位置。</p></div>';
   }
 
   /* ================= Mobile preview ================= */

@@ -34,11 +34,11 @@
   var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
   var cats = [
-    { id: 'mix', name: '混合', color: '#A8864B', r: 112, w: 7 },
-    { id: 'bond', name: '债券', color: '#D4B67E', r: 102, w: 5 },
-    { id: 'equity', name: '股指', color: '#6B5532', r: 92, w: 8 },
-    { id: 'money', name: '货币', color: '#E6D4AC', r: 82, w: 4 },
-    { id: 'folio', name: '组合', color: '#2B2620', r: 72, w: 6 }
+    { id: 'mix', name: '混合', color: '#C9A86A', r: 112, w: 7 },
+    { id: 'bond', name: '债券', color: '#7A6A4F', r: 102, w: 5 },
+    { id: 'equity', name: '股指', color: '#E25545', r: 92, w: 8 },
+    { id: 'money', name: '货币', color: '#D4C4A0', r: 82, w: 4 },
+    { id: 'folio', name: '组合', color: '#1D1B18', r: 72, w: 6 }
   ];
 
   var funds = [
@@ -178,6 +178,53 @@
     return { dates: dates, layers: layers, total: resample(tot) };
   }
 
+  /* Home hero: intertwined 我的资产 / 沪深300 / 货基 (same start, 2–3 crossings) */
+  function heroCompare(rangeDays, M) {
+    M = M || 90;
+    var m = mountain(rangeDays || 90, M);
+    var start = TOTAL * 0.92;
+    var asset = [], csi = [], money = [];
+    var a = start, c = start, mon = start;
+    var rr = makeRand(77421);
+    for (var i = 0; i < M; i++) {
+      var t = i / (M - 1);
+      /* Designed waves so lines braid: phase-offset + different amplitudes */
+      var waveA = Math.sin(t * Math.PI * 2.15) * 0.018 + Math.sin(t * Math.PI * 4.1 + 0.4) * 0.007;
+      var waveC = Math.sin(t * Math.PI * 2.15 + 1.15) * 0.028 + Math.sin(t * Math.PI * 5.2) * 0.01;
+      var waveM = Math.sin(t * Math.PI * 1.6 + 2.1) * 0.009 + Math.sin(t * Math.PI * 3.3 + 0.9) * 0.004;
+      var driftA = 0.00055 + rr.g() * 0.0012;
+      var driftC = 0.00035 + rr.g() * 0.0024;
+      var driftM = 0.00028 + rr.g() * 0.00035;
+      a = a * (1 + driftA + waveA * 0.35);
+      c = c * (1 + driftC + waveC * 0.45);
+      mon = mon * (1 + driftM + waveM * 0.55);
+      /* Soft attract toward mean so they keep crossing instead of fanning out */
+      var mid = (a + c + mon) / 3;
+      a += (mid - a) * 0.04;
+      c += (mid - c) * 0.035;
+      mon += (mid - mon) * 0.05;
+      asset.push(r2(a));
+      csi.push(r2(c));
+      money.push(r2(mon));
+    }
+    /* Anchor end of asset near real TOTAL scale for familiarity */
+    var scale = TOTAL / asset[asset.length - 1];
+    asset = asset.map(function (v) { return r2(v * scale); });
+    csi = csi.map(function (v) { return r2(v * scale); });
+    money = money.map(function (v) { return r2(v * scale); });
+    var s0 = asset[0];
+    csi = csi.map(function (v, i) { return r2(v - csi[0] + s0); });
+    money = money.map(function (v, i) { return r2(v - money[0] + s0); });
+    return {
+      dates: m.dates,
+      series: [
+        { id: 'asset', name: '我的资产', color: '#C9A86A', vals: asset, fill: true, width: 2 },
+        { id: 'csi300', name: '沪深300', color: '#5B6B7A', vals: csi, fill: false, width: 1.4 },
+        { id: 'money', name: '货基', color: '#C9A86A', vals: money, fill: false, width: 1.45 }
+      ]
+    };
+  }
+
   /* ---- fund nav series ---- */
   var navCache = {};
   function navSeries(code) {
@@ -264,7 +311,7 @@
     YEAR_RET: YEAR_PNL / (TOTAL - YEAR_PNL) * 100,
     CASH_AVAIL: 12840.00, CARD_LIMIT: 50000,
     cats: cats, funds: funds, fundMap: fundMap, held: held,
-    days: days, months: months, dayContrib: dayContrib, mountain: mountain,
+    days: days, months: months, dayContrib: dayContrib, mountain: mountain, heroCompare: heroCompare,
     navSeries: navSeries, fundReturn: fundReturn,
     portfolios: portfolios, themes: themes, trades: trades, messages: messages
   };
