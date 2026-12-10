@@ -71,7 +71,7 @@
     '沈清和': pxAvatar(7368063),
     '许望舒': pxAvatar(29995739),
     '陆一鸣': pxAvatar(32844863),
-    '韩知秋': pxAvatar(30870216),
+    '韩知秋': pxAvatar(26425577),
     '程北辰': pxAvatar(15399144),
     '叶闻溪': pxAvatar(29995622),
     '宋予安': pxAvatar(26524772),
@@ -237,7 +237,7 @@
     return {
       dates: m.dates,
       series: [
-        { id: 'asset', name: '我的资产', color: '#C9A86A', vals: asset, fill: true, width: 2 },
+        { id: 'asset', name: '我的资产', color: '#F26A3D', vals: asset, fill: true, width: 2 },
         { id: 'csi300', name: '沪深300', color: '#5B6B7A', vals: csi, fill: false, width: 1.4 },
         { id: 'money', name: '货基', color: '#C9A86A', vals: money, fill: false, width: 1.45 }
       ]

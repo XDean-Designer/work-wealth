@@ -633,6 +633,10 @@ html.show-tags .ph { outline: 1.5px dashed rgba(143, 110, 53, .7); outline-offse
   width: 100%; height: 168px; position: relative;
 }
 .home-chart .lwc-host table { font-variant-numeric: tabular-nums; }
+.home-chart .lwc-grad-line {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 2; overflow: visible;
+}
 .chart-legend {
   display: flex; flex-wrap: wrap; gap: 10px 14px;
   margin: 6px 20px 0; font-size: 11px; font-weight: 600; color: var(--ink-3);
@@ -641,8 +645,11 @@ html.show-tags .ph { outline: 1.5px dashed rgba(143, 110, 53, .7); outline-offse
   display: inline-block; width: 12px; height: 2px; border-radius: 1px;
   margin-right: 5px; vertical-align: middle; background: currentColor;
 }
-.chart-legend .l0 { color: #C9A86A; font-weight: 700; }
-.chart-legend .l0 i { height: 2px; }
+.chart-legend .l0 { color: #F26A3D; font-weight: 700; }
+.chart-legend .l0 i {
+  height: 2px;
+  background: linear-gradient(90deg, #D6453A 0%, #F26A3D 35%, #FF8A3C 70%, #FF8F45 100%);
+}
 .chart-legend .l1 { color: #5B6B7A; opacity: .42; font-weight: 500; }
 .chart-legend .l2 { color: #C9A86A; opacity: .45; font-weight: 500; }
 .home-hero.is-wow .hh-label,

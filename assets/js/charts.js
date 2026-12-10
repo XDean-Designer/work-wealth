@@ -656,8 +656,8 @@
       },
       crosshair: {
         mode: LC.CrosshairMode ? LC.CrosshairMode.Normal : 0,
-        vertLine: { color: 'rgba(201,168,106,.4)', width: 1, style: 2, labelBackgroundColor: '#C9A86A' },
-        horzLine: { color: 'rgba(201,168,106,.3)', width: 1, style: 2, labelBackgroundColor: '#C9A86A' }
+        vertLine: { color: 'rgba(242,106,61,.45)', width: 1, style: 2, labelBackgroundColor: '#F26A3D' },
+        horzLine: { color: 'rgba(242,106,61,.35)', width: 1, style: 2, labelBackgroundColor: '#F26A3D' }
       },
       handleScroll: false,
       handleScale: false
@@ -690,26 +690,61 @@
       api.setData(pts);
       created.push(api);
     });
+    var mainApi = null, mainPts = [];
+    var gradSvg = null, gradPath = null;
     if (seriesMeta[0]) {
       var main = seriesMeta[0];
-      var mainPts = seriesPoints(dates, main.vals);
-      var mainApi = chart.addSeries(LC.AreaSeries, {
-        lineColor: main.color || '#C9A86A',
-        topColor: 'rgba(201,168,106,.42)',
-        bottomColor: 'rgba(201,168,106,0)',
+      mainPts = seriesPoints(dates, main.vals);
+      mainApi = chart.addSeries(LC.AreaSeries, {
+        lineColor: 'rgba(242,106,61,0)',
+        topColor: 'rgba(214,69,58,.40)',
+        bottomColor: 'rgba(255,143,69,0)',
         lineWidth: 2,
         priceLineVisible: false,
         lastValueVisible: true,
         crosshairMarkerVisible: true,
         crosshairMarkerRadius: 5,
+        crosshairMarkerBorderColor: '#FF7E38',
+        crosshairMarkerBackgroundColor: '#E25545',
         priceFormat: priceFmt
       });
       mainApi.setData(mainPts);
       created.unshift(mainApi);
+      /* SVG overlay: true red→orange stroke gradient (LWC line is solid-only) */
+      gradSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      gradSvg.setAttribute('class', 'lwc-grad-line');
+      gradSvg.setAttribute('aria-hidden', 'true');
+      gradSvg.innerHTML =
+        '<defs><linearGradient id="homeAssetLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">' +
+          '<stop offset="0%" stop-color="#D6453A"/>' +
+          '<stop offset="35%" stop-color="#F26A3D"/>' +
+          '<stop offset="70%" stop-color="#FF8A3C"/>' +
+          '<stop offset="100%" stop-color="#FF8F45"/>' +
+        '</linearGradient></defs>' +
+        '<path fill="none" stroke="url(#homeAssetLineGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+      gradPath = gradSvg.querySelector('path');
+      box.appendChild(gradSvg);
     }
     chart.timeScale().fitContent();
+    function syncGradLine() {
+      if (!mainApi || !gradSvg || !gradPath || !mainPts.length) return;
+      var w = box.clientWidth || 0;
+      if (!w) return;
+      gradSvg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      gradSvg.setAttribute('width', String(w));
+      gradSvg.setAttribute('height', String(h));
+      var ts = chart.timeScale(), d = '', started = false;
+      for (var i = 0; i < mainPts.length; i++) {
+        var x = ts.timeToCoordinate(mainPts[i].time);
+        var y = mainApi.priceToCoordinate(mainPts[i].value);
+        if (x == null || y == null || isNaN(x) || isNaN(y)) continue;
+        d += (started ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2);
+        started = true;
+      }
+      gradPath.setAttribute('d', d);
+    }
     function measureRightBadgeGap() {
-      /* Gap between gold last-value badge right edge and chart container right edge */
+      /* Gap between last-value badge right edge and chart container right edge */
       var nodes = box.querySelectorAll('div, span, td');
       var best = null, bestArea = 0;
       for (var i = 0; i < nodes.length; i++) {
@@ -719,12 +754,12 @@
         if (!/\d/.test(t)) continue;
         var st = window.getComputedStyle(el);
         var bg = st.backgroundColor || '';
-        /* last-value label uses gold #C9A86A */
-        if (bg.indexOf('201') === -1 && bg.indexOf('168') === -1 && bg.indexOf('106') === -1) {
+        /* last-value label uses red-orange #F26A3D */
+        if (bg.indexOf('242') === -1 && bg.indexOf('106') === -1 && bg.indexOf('61') === -1) {
           var m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
           if (!m) continue;
           var r = +m[1], g = +m[2], b = +m[3];
-          if (!(r > 175 && r < 230 && g > 140 && g < 195 && b > 80 && b < 140)) continue;
+          if (!(r > 200 && r < 255 && g > 60 && g < 140 && b > 40 && b < 100)) continue;
         }
         var rect = el.getBoundingClientRect();
         var area = rect.width * rect.height;
@@ -746,6 +781,7 @@
       var w = box.clientWidth || host.clientWidth;
       if (w) chart.applyOptions({ width: w });
       chart.timeScale().fitContent();
+      requestAnimationFrame(syncGradLine);
     }
     if (typeof ResizeObserver !== 'undefined') {
       heroChartRo = new ResizeObserver(function () { fit(); });
