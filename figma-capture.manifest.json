@@ -14,8 +14,8 @@
   "screens": [
     {
       "capture": "home",
-      "name": "首页-活力三环",
-      "captureId": "3c405cc8-4c7b-48fe-b8ee-e0c0dcaa118b",
+      "name": "首页-东财金顶",
+      "captureId": "2635291d-32ff-41be-97e8-987579b5636e",
       "delay": 3200,
       "selector": "#screen"
     }

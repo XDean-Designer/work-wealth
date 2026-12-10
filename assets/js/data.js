@@ -34,11 +34,11 @@
   var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
   var cats = [
-    { id: 'mix', name: '混合', color: '#C9A86A', r: 112, w: 7 },
-    { id: 'bond', name: '债券', color: '#7A6A4F', r: 102, w: 5 },
-    { id: 'equity', name: '股指', color: '#E25545', r: 92, w: 8 },
-    { id: 'money', name: '货币', color: '#D4C4A0', r: 82, w: 4 },
-    { id: 'folio', name: '组合', color: '#1D1B18', r: 72, w: 6 }
+    { id: 'mix', name: '混合', color: '#E25545', r: 112, w: 7 },
+    { id: 'bond', name: '债券', color: '#D4A017', r: 102, w: 5 },
+    { id: 'equity', name: '股指', color: '#2F5BFF', r: 92, w: 8 },
+    { id: 'money', name: '货币', color: '#8A96A8', r: 82, w: 4 },
+    { id: 'folio', name: '组合', color: '#3A4454', r: 72, w: 6 }
   ];
 
   var funds = [
@@ -50,7 +50,7 @@
     { code: '008924', name: '鼎元价值精选混合', short: '价值精选', cat: 'mix', type: '混合型', risk: 'R3', nav: 1.8352, dayChg: 0.34, y1: 9.37, maxDD: -9.61, amount: 28604.30, dayPnl: 96.30, holdPnl: 3120.08, manager: '韩知秋', scale: '64.9亿', years: '9.0年' },
     { code: '110030', name: '沪深300指数增强A', short: '沪深300增强', cat: 'equity', type: '指数型', risk: 'R4', nav: 1.5520, dayChg: -0.10, y1: 11.08, maxDD: -15.32, amount: 48210.50, dayPnl: -48.62, holdPnl: 2864.90, manager: '程北辰', scale: '82.1亿', years: '6.8年' },
     { code: '270042', name: '纳斯达克100联接(QDII)', short: '纳指100', cat: 'equity', type: 'QDII', risk: 'R4', nav: 3.0127, dayChg: 0.70, y1: 22.41, maxDD: -17.26, amount: 17517.52, dayPnl: 121.04, holdPnl: 2985.47, manager: '叶闻溪', scale: '45.7亿', years: '5.9年' },
-    { code: 'P00018', name: '全球平衡组合', short: '全球平衡', cat: 'folio', type: '组合投顾', risk: 'R3', nav: 1.3105, dayChg: 0.14, y1: 7.85, maxDD: -6.40, amount: 16431.50, dayPnl: 23.22, holdPnl: 1381.22, manager: 'DeanX 投顾团队', scale: '12.3亿', years: '3.2年' },
+    { code: 'P00018', name: '全球平衡组合', short: '全球平衡', cat: 'folio', type: '组合投顾', risk: 'R3', nav: 1.3105, dayChg: 0.14, y1: 7.85, maxDD: -6.40, amount: 16431.50, dayPnl: 23.22, holdPnl: 1381.22, manager: '顾清禾', scale: '12.3亿', years: '3.2年' },
     { code: '000216', name: 'DeanX 黄金ETF联接A', short: '黄金联接', cat: 'equity', type: '商品型', risk: 'R3', nav: 2.0841, dayChg: 0.62, y1: 24.86, maxDD: -8.92, amount: 0, manager: '宋予安', scale: '73.4亿', years: '6.1年' },
     { code: '007466', name: '中证红利低波100A', short: '红利低波', cat: 'equity', type: '指数型', risk: 'R4', nav: 1.4823, dayChg: -0.21, y1: 12.37, maxDD: -7.65, amount: 0, manager: '孟若川', scale: '38.6亿', years: '4.7年' },
     { code: '011612', name: '科创50指数增强A', short: '科创50', cat: 'equity', type: '指数型', risk: 'R4', nav: 0.9312, dayChg: 1.36, y1: 18.92, maxDD: -24.10, amount: 0, manager: '程北辰', scale: '29.5亿', years: '3.4年' },
@@ -59,6 +59,25 @@
   var fundMap = {};
   funds.forEach(function (f) { fundMap[f.code] = f; });
   var held = funds.filter(function (f) { return f.amount > 0; });
+
+  function pxAvatar(id) {
+    var path = 'images.pexels.com/photos/' + id + '/pexels-photo-' + id + '.jpeg';
+    return 'https://images.weserv.nl/?url=' + encodeURIComponent(path) +
+      '&w=352&h=352&fit=cover&a=faces&output=jpg';
+  }
+  var managerAvatars = {
+    '林知远': pxAvatar(17049766),
+    '周嘉禾': pxAvatar(32844861),
+    '沈清和': pxAvatar(7368063),
+    '许望舒': pxAvatar(29995739),
+    '陆一鸣': pxAvatar(32844863),
+    '韩知秋': pxAvatar(30870216),
+    '程北辰': pxAvatar(15399144),
+    '叶闻溪': pxAvatar(29995622),
+    '宋予安': pxAvatar(26524772),
+    '孟若川': pxAvatar(26336874),
+    '顾清禾': pxAvatar(29995645)
+  };
 
   var TOTAL = r2(held.reduce(function (s, f) { return s + f.amount; }, 0));
   var TODAY_PNL = r2(held.reduce(function (s, f) { return s + f.dayPnl; }, 0));
@@ -310,7 +329,7 @@
     TOTAL: TOTAL, TODAY_PNL: TODAY_PNL, HOLD_PNL: HOLD_PNL, YEAR_PNL: YEAR_PNL, YESTERDAY_PNL: YESTERDAY_PNL,
     YEAR_RET: YEAR_PNL / (TOTAL - YEAR_PNL) * 100,
     CASH_AVAIL: 12840.00, CARD_LIMIT: 50000,
-    cats: cats, funds: funds, fundMap: fundMap, held: held,
+    cats: cats, funds: funds, fundMap: fundMap, held: held, managerAvatars: managerAvatars,
     days: days, months: months, dayContrib: dayContrib, mountain: mountain, heroCompare: heroCompare,
     navSeries: navSeries, fundReturn: fundReturn,
     portfolios: portfolios, themes: themes, trades: trades, messages: messages

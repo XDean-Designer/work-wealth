@@ -1,0 +1,14 @@
+<svg width="390" height="150" viewBox="0 0 390 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g clip-path="url(#homeGoldArcsClip)">
+    <path d="M124 158C182 145 222 137 254 90C286 43 323 8 410 -4" stroke="#FFF0CD" stroke-opacity=".12" stroke-width=".85"/>
+    <path d="M143 158C199 147 237 138 267 95C297 52 333 18 410 12" stroke="#FFF0CD" stroke-opacity=".16" stroke-width=".85"/>
+    <path d="M162 158C216 149 252 139 280 100C308 61 343 28 410 28" stroke="#FFF0CD" stroke-opacity=".22" stroke-width="1.15"/>
+    <path d="M181 158C233 151 267 140 293 105C319 70 353 38 410 44" stroke="#FFF0CD" stroke-opacity=".19" stroke-width=".85"/>
+    <path d="M200 158C250 153 282 141 306 110C330 79 363 48 410 60" stroke="#FFF0CD" stroke-opacity=".15" stroke-width=".85"/>
+    <path d="M219 158C267 155 297 142 319 115C341 88 373 58 410 76" stroke="#FFF0CD" stroke-opacity=".12" stroke-width=".85"/>
+    <path d="M238 158C284 157 312 143 332 120C352 97 383 68 410 92" stroke="#FFF0CD" stroke-opacity=".09" stroke-width=".85"/>
+  </g>
+  <defs>
+    <clipPath id="homeGoldArcsClip"><rect width="390" height="150" fill="#fff"/></clipPath>
+  </defs>
+</svg>

@@ -695,7 +695,7 @@
       var mainPts = seriesPoints(dates, main.vals);
       var mainApi = chart.addSeries(LC.AreaSeries, {
         lineColor: main.color || '#C9A86A',
-        topColor: 'rgba(201,168,106,.28)',
+        topColor: 'rgba(201,168,106,.42)',
         bottomColor: 'rgba(201,168,106,0)',
         lineWidth: 2,
         priceLineVisible: false,

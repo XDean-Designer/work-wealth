@@ -22,12 +22,13 @@
     plus: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/>',
     coinHand: '<g fill="currentColor" stroke="none" transform="translate(2.2 1.2)"><path d="M5.59213 18.5019C5.17261 18.6406 4.94492 19.0931 5.08356 19.5126C5.2222 19.9321 5.67468 20.1598 6.09419 20.0211L5.84316 19.2615L5.59213 18.5019ZM11.6622 19.6462L11.5902 18.8494V18.8494L11.6622 19.6462ZM15.1536 18.8769L15.502 19.5971V19.5971L15.1536 18.8769ZM18.4897 15.8681L17.8702 15.3619H17.8702L18.4897 15.8681ZM16.208 13.9854L16.7712 14.5535V14.5535L16.208 13.9854ZM14.6715 15.5087L15.2348 16.0768V16.0768L14.6715 15.5087ZM10.4984 15.3846C10.0566 15.3846 9.69838 15.7428 9.69838 16.1846C9.69838 16.6264 10.0566 16.9846 10.4984 16.9846V16.1846V15.3846ZM18.135 13.7962L17.6939 14.4636V14.4636L18.135 13.7962ZM7.02402 13.2915L7.37933 14.0083H7.37933L7.02402 13.2915ZM11.2001 12.9128L11.4089 12.1405V12.1405L11.2001 12.9128ZM12.8309 13.3538L12.6221 14.126H12.6221L12.8309 13.3538ZM13.3476 15.2829L12.7844 14.7147V14.7147L13.3476 15.2829ZM11.8748 15.6165C11.561 15.9276 11.5589 16.4341 11.8699 16.7479C12.181 17.0616 12.6875 17.0638 13.0013 16.7527L12.4381 16.1846L11.8748 15.6165ZM5.84316 19.2615L6.09419 20.0211C6.23043 19.9761 6.4882 19.9519 6.91417 19.982C7.32387 20.011 7.80032 20.082 8.33863 20.1658C9.36862 20.3262 10.6442 20.5414 11.7341 20.4429L11.6622 19.6462L11.5902 18.8494C10.7405 18.9261 9.68847 18.7567 8.58482 18.5848C8.0563 18.5025 7.51442 18.4205 7.02702 18.386C6.55589 18.3527 6.03779 18.3547 5.59213 18.5019L5.84316 19.2615ZM11.6622 19.6462L11.7341 20.4429C13.2432 20.3066 13.9594 20.3434 15.502 19.5971L15.1536 18.8769L14.8052 18.1568C13.5709 18.754 13.1584 18.7078 11.5902 18.8494L11.6622 19.6462ZM15.1536 18.8769L15.502 19.5971C16.8876 18.9267 18.2725 17.3985 19.1093 16.3742L18.4897 15.8681L17.8702 15.3619C17.0256 16.3958 15.8369 17.6576 14.8052 18.1568L15.1536 18.8769ZM16.208 13.9854L15.6447 13.4173L14.1083 14.9406L14.6715 15.5087L15.2348 16.0768L16.7712 14.5535L16.208 13.9854ZM13.0257 16.1846V15.3846H10.4984V16.1846V16.9846H13.0257V16.1846ZM14.6715 15.5087L14.1083 14.9406C13.8223 15.2241 13.433 15.3846 13.0257 15.3846V16.1846V16.9846C13.853 16.9846 14.6477 16.6589 15.2348 16.0768L14.6715 15.5087ZM18.135 13.7962L18.5761 13.1288C17.6551 12.5201 16.4292 12.6395 15.6447 13.4173L16.208 13.9854L16.7712 14.5535C17.0163 14.3106 17.4034 14.2717 17.6939 14.4636L18.135 13.7962ZM18.4897 15.8681L19.1093 16.3742C19.9692 15.3215 19.6453 13.8355 18.5761 13.1288L18.135 13.7962L17.6939 14.4636C18.04 14.6924 18.0809 15.104 17.8702 15.3619L18.4897 15.8681ZM1.57587 12.3385V13.1385H4.67935V12.3385V11.5385H1.57587V12.3385ZM5.45522 13.1077H4.65522V20.0308H5.45522H6.25522V13.1077H5.45522ZM4.67935 20.8V20H1.57587V20.8V21.6H4.67935V20.8ZM0.8 20.0308H1.6V13.1077H0.8H0V20.0308H0.8ZM1.57587 20.8V20C1.57674 20 1.57973 20.0003 1.58324 20.0018C1.58623 20.003 1.58859 20.0047 1.5905 20.0066C1.5924 20.0085 1.59479 20.0115 1.59681 20.0163C1.59906 20.0216 1.6 20.027 1.6 20.0308H0.8H0C0 20.9039 0.712041 21.6 1.57587 21.6V20.8ZM5.45522 20.0308H4.65522C4.65522 20.027 4.65616 20.0216 4.65841 20.0163C4.66043 20.0115 4.66282 20.0085 4.66473 20.0066C4.66663 20.0047 4.66899 20.003 4.67198 20.0018C4.67549 20.0003 4.67848 20 4.67935 20V20.8V21.6C5.54318 21.6 6.25522 20.9039 6.25522 20.0308H5.45522ZM4.67935 12.3385V13.1385C4.67848 13.1385 4.67549 13.1381 4.67198 13.1367C4.66899 13.1354 4.66663 13.1338 4.66473 13.1319C4.66282 13.13 4.66043 13.1269 4.65841 13.1222C4.65616 13.1169 4.65522 13.1115 4.65522 13.1077H5.45522H6.25522C6.25522 12.2346 5.54319 11.5385 4.67935 11.5385V12.3385ZM1.57587 12.3385V11.5385C0.712038 11.5385 0 12.2346 0 13.1077H0.8H1.6C1.6 13.1115 1.59906 13.1169 1.59681 13.1222C1.59479 13.1269 1.5924 13.13 1.5905 13.1319C1.58859 13.1338 1.58624 13.1354 1.58324 13.1367C1.57973 13.1381 1.57674 13.1385 1.57587 13.1385V12.3385ZM5.84316 13.8769L6.19847 14.5937L7.37933 14.0083L7.02402 13.2915L6.6687 12.5748L5.48784 13.1602L5.84316 13.8769ZM9.45288 12.7231V13.5231H9.77106V12.7231V11.9231H9.45288V12.7231ZM11.2001 12.9128L10.9913 13.6851L12.6221 14.126L12.8309 13.3538L13.0397 12.5815L11.4089 12.1405L11.2001 12.9128ZM13.3476 15.2829L12.7844 14.7147L11.8748 15.6165L12.4381 16.1846L13.0013 16.7527L13.9109 15.851L13.3476 15.2829ZM12.8309 13.3538L12.6221 14.126C12.8956 14.2 12.9735 14.5272 12.7844 14.7147L13.3476 15.2829L13.9109 15.851C14.9854 14.7856 14.4904 12.9738 13.0397 12.5815L12.8309 13.3538ZM9.77106 12.7231V13.5231C10.1833 13.5231 10.5937 13.5776 10.9913 13.6851L11.2001 12.9128L11.4089 12.1405C10.8751 11.9962 10.3243 11.9231 9.77106 11.9231V12.7231ZM7.02402 13.2915L7.37933 14.0083C8.02283 13.6893 8.73278 13.5231 9.45288 13.5231V12.7231V11.9231C8.48667 11.9231 7.53348 12.1461 6.6687 12.5748L7.02402 13.2915ZM15.5415 6.95385H14.7415C14.7415 8.20489 13.7167 9.23077 12.4381 9.23077V10.0308V10.8308C14.5874 10.8308 16.3415 9.10148 16.3415 6.95385H15.5415ZM12.4381 10.0308V9.23077C11.1594 9.23077 10.1346 8.20489 10.1346 6.95385H9.33458H8.53457C8.53457 9.10148 10.2887 10.8308 12.4381 10.8308V10.0308ZM9.33458 6.95385H10.1346C10.1346 5.7028 11.1594 4.67692 12.4381 4.67692V3.87692V3.07692C10.2887 3.07692 8.53457 4.80621 8.53457 6.95385H9.33458ZM12.4381 3.87692V4.67692C13.7167 4.67692 14.7415 5.7028 14.7415 6.95385H15.5415H16.3415C16.3415 4.80621 14.5874 3.07692 12.4381 3.07692V3.87692ZM9.33458 6.95385V6.15385C8.0559 6.15385 7.03109 5.12796 7.03109 3.87692H6.23109H5.43109C5.43109 6.02456 7.18524 7.75385 9.33458 7.75385V6.95385ZM6.23109 3.87692H7.03109C7.03109 2.62588 8.0559 1.6 9.33458 1.6V0.8V0C7.18524 0 5.43109 1.72929 5.43109 3.87692H6.23109ZM9.33458 0.8V1.6C10.6132 1.6 11.6381 2.62588 11.6381 3.87692H12.4381H13.2381C13.2381 1.72929 11.4839 0 9.33458 0V0.8Z"/></g>',
     cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5h2M14 14.5h2M8 17.5h2"/>',
-    brief: '<path d="M5 4.5h10l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19z"/><path d="M15 4.5v4h4M8.5 12.5h7M8.5 16h4.5"/>',
-    list: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.4"/>',
+    /* Figma file-05 / list icons (18×18 viewBox) */
+    brief: '<path d="M11.25 1.8V4.5c0 .497.403.9.9.9h2.7M6.3 5.4h1.8M6.3 8.1h5.4M6.3 10.8h5.4M13.5 3.15c-.4-.358-.816-.783-1.078-1.06A1.35 1.35 0 0 0 11.752 1.8H4.95A1.8 1.8 0 0 0 3.15 3.6v10.8A1.8 1.8 0 0 0 4.95 16.2h8.1a1.8 1.8 0 0 0 1.8-1.8V4.858c0-.23-.088-.451-.247-.617-.296-.306-.789-.81-1.103-1.091z" stroke-width="1.2"/>',
+    list: '<path d="M6.75 4.875H15M6.75 9H15M6.75 13.125H15" stroke-width="1.2"/><path d="M3.375 4.875h.008M3.375 9h.008M3.375 13.125h.008" stroke-width="1.8"/>',
     chevR: '<path d="m9.5 6 6 6-6 6"/>',
     chevL: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
     close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
-    share: '<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+    share: '<path d="M21 11.459 11.4 5.1v3.6C3 10.5 3 18.9 3 18.9s3.6-4.8 8.4-4.2v3.72L21 11.459z" stroke-width="2" stroke-linejoin="round"/>',
     star: '<path d="m12 4 2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7z"/>',
     download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/>',
     shield: '<path d="M12 3.5 19 6v6c0 4.2-3 7.4-7 8.5-4-1.1-7-4.3-7-8.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
@@ -51,11 +52,20 @@
   function ic(n, s, c) {
     s = s || 24;
     var fill = n === 'coinHand' ? ' fill' : '';
-    return '<svg class="ic' + fill + (c ? ' ' + c : '') + '" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>';
+    var vb = (n === 'brief' || n === 'list') ? '0 0 18 18' : '0 0 24 24';
+    return '<svg class="ic' + fill + (c ? ' ' + c : '') + '" width="' + s + '" height="' + s + '" viewBox="' + vb + '" aria-hidden="true">' + IC[n] + '</svg>';
   }
   /* currentColor fill — avoids broken url(#grad) when a display:none SVG owns the same id (mobile hides .stage-brand) */
   function logoSvg() {
     return '<svg class="dx-logo" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2.8 2.4h5a5.6 5.6 0 0 1 0 11.2h-5z M8 5.1a2.9 2.9 0 1 0 0 5.8a2.9 2.9 0 1 0 0-5.8z"/><circle cx="8" cy="8" r="1.25" fill="currentColor"/></svg>';
+  }
+  function mgrAvHtml(name) {
+    var src = D.managerAvatars && D.managerAvatars[name];
+    var fb = (name || '?').charAt(0);
+    if (!src) {
+      return '<span class="av av-brand" aria-hidden="true">' + logoSvg() + '</span>';
+    }
+    return '<span class="av" data-fb="' + fb + '"><img src="' + src + '" alt="' + name + '" width="44" height="44" decoding="async" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"/></span>';
   }
 
   /* ================= Formatting ================= */
@@ -180,11 +190,11 @@
   };
 
   /* ================= HOME ================= */
-  var rings = null, odo = null, ringOdo = null, pctOdo = null, homeSel = -1, goalsOpened = false;
+  var rings = null, odo = null, assetOdo = null, ringOdo = null, pctOdo = null, homeSel = -1, goalsOpened = false;
   var GOALS = [
-    { k: '年度收益目标', d: '已赚 ' + fmt(D.YEAR_PNL, 0) + ' / 30,000', s: '还差 ' + fmt(30000 - D.YEAR_PNL, 0) + '<br>预计 3 月达成', v: Math.round(D.YEAR_PNL / 30000 * 100), c1: '#F0C4B0', c2: '#E08A7A', ink: '#B85A4E' },
-    { k: '本月定投进度', d: '已扣 3 / 4 期 · 每周一', s: '下次扣款 12-08<br>每期 1,000 元', v: 75, c1: '#EED9A0', c2: '#D4A24A', ink: '#9A6E12' },
-    { k: '购房首付目标', d: fmt(D.TOTAL, 0) + ' / 500,000', s: '还差 ' + fmt(500000 - D.TOTAL, 0) + '<br>预计 2028 年', v: Math.round(D.TOTAL / 500000 * 100), c1: '#D8C4F2', c2: '#A078E0', ink: '#6B4CB0' }
+    { k: '年度收益目标', d: '已赚 ' + fmt(D.YEAR_PNL, 0) + ' / 30,000', s: '还差 ' + fmt(30000 - D.YEAR_PNL, 0) + '<br>预计 3 月达成', v: Math.round(D.YEAR_PNL / 30000 * 100), c1: '#F0C4B0', c2: '#FF765C', ink: '#B85A4E' },
+    { k: '本月定投进度', d: '已扣 3 / 4 期 · 每周一', s: '下次扣款 12-08<br>每期 1,000 元', v: 75, c1: '#EED9A0', c2: '#FFBC46', ink: '#9A6E12' },
+    { k: '购房首付目标', d: fmt(D.TOTAL, 0) + ' / 500,000', s: '还差 ' + fmt(500000 - D.TOTAL, 0) + '<br>预计 2028 年', v: Math.round(D.TOTAL / 500000 * 100), c1: '#C4CBF5', c2: '#5B6FE0', ink: '#3F4EB8' }
   ];
   function renderHome() {
     var el = $('#tab-home');
@@ -202,13 +212,14 @@
             '</button>' +
             '<div class="home-hi">' +
               '<span class="hi-greet">晚上好</span>' +
-              '<span class="hi-name">薛鼎</span>' +
+              '<span class="hi-name">薛鼎 <em class="hi-honor">先生</em></span>' +
             '</div>' +
           '</div>' +
           '<div class="cbar-r">' +
             '<button class="ibtn" data-act="islandmsg" aria-label="消息">' + ic('bell', 22) + '<i class="dot"></i></button>' +
           '</div>' +
         '</div>' +
+        '<div class="home-gold-arcs" aria-hidden="true"></div>' +
       '</div>' +
       '<div class="home-sheet">' +
         '<div class="home-body">' +
@@ -461,21 +472,53 @@
     var holds = D.held.slice().sort(function (a, b) { return b.amount - a.amount; });
     var last35 = D.days.slice(-35);
     var calRef = calRefVal();
+    var dayRet = D.TODAY_PNL / (D.TOTAL - D.TODAY_PNL) * 100;
+    var dialPct = Math.min(0.92, Math.abs(dayRet) / 0.45);
+    var dialUp = D.TODAY_PNL >= 0;
+    var dialStroke = dialUp ? 'url(#ahbUpGrad)' : '#1A7A5C';
     el.innerHTML =
       '<div class="cbar" data-cbar="44"><div class="cbar-t">资产</div><div class="cbar-r">' +
         '<button class="ibtn" data-act="mask" aria-label="隐藏金额"><span data-eye="22">' + ic('eye', 22) + '</span></button>' +
         '<button class="ibtn" data-act="push:trades" aria-label="交易记录">' + ic('list', 22) + '</button></div></div>' +
       '<h1 class="ltitle">资产<small>更新于 12-07 20:30</small></h1>' +
-      '<div class="asset-hero reveal">' +
-        '<div class="ah-glass">' +
-          '<div class="ah-k">总览<button data-act="mask" aria-label="隐藏金额"><span data-eye="15">' + ic('eye', 15) + '</span></button></div>' +
-          '<div class="ah-grid">' +
-            '<div><div class="k">今日收益</div><div class="v ' + cls(D.TODAY_PNL) + '">' + money(D.TODAY_PNL, { sign: true }) + '</div></div>' +
-            '<div><div class="k">持有收益</div><div class="v ' + cls(D.HOLD_PNL) + '">' + money(D.HOLD_PNL, { sign: true }) + '</div></div>' +
-            '<div><div class="k">近1年收益</div><div class="v ' + cls(D.YEAR_PNL) + '">' + money(D.YEAR_PNL, { sign: true }) + '</div></div>' +
+      '<div class="asset-hero ah-b reveal' + (dialUp ? ' is-up' : ' is-down') + '" id="assetHero" data-dial="' + dialPct.toFixed(3) + '">' +
+        '<div class="ahb-top">' +
+          '<div class="ahb-main">' +
+            '<div class="ahb-lab">总资产(元)<button data-act="mask" aria-label="隐藏金额"><span data-eye="14">' + ic('eye', 14) + '</span></button></div>' +
+            '<div class="ahb-val num" id="assetHeroVal"></div>' +
+          '</div>' +
+          '<div class="ahb-dial" aria-hidden="true">' +
+            '<svg viewBox="0 0 72 72" width="72" height="72">' +
+              '<defs>' +
+                '<linearGradient id="ahbUpGrad" x1="12" y1="58" x2="60" y2="14" gradientUnits="userSpaceOnUse">' +
+                  '<stop offset="0" stop-color="#FF7E38"/>' +
+                  '<stop offset=".45" stop-color="#F26A3D"/>' +
+                  '<stop offset="1" stop-color="#E25545"/>' +
+                '</linearGradient>' +
+              '</defs>' +
+              '<circle class="ahb-track" cx="36" cy="36" r="28" fill="none" stroke-width="5"/>' +
+              '<circle class="ahb-prog" id="assetDialProg" cx="36" cy="36" r="28" fill="none" stroke-width="5" stroke="' + dialStroke + '" stroke-linecap="round" transform="rotate(-90 36 36)"/>' +
+            '</svg>' +
+            '<div class="ahb-dial-c">' +
+              '<span class="pct num ' + cls(D.TODAY_PNL) + '" data-ah-ret>' + (state.masked ? '****' : pct(dayRet, 2)) + '</span>' +
+              '<span class="lbl">今日</span>' +
+            '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="ah-foil"><div class="lab">TOTAL ASSETS</div><div class="big num">' + money(D.TOTAL) + '</div></div>' +
+        '<div class="ahb-metrics">' +
+          '<div class="ahb-m">' +
+            '<div class="k">今日收益</div>' +
+            '<div class="v num ' + cls(D.TODAY_PNL) + '" data-ah-today>' + money(D.TODAY_PNL, { sign: true }) + '</div>' +
+          '</div>' +
+          '<div class="ahb-m">' +
+            '<div class="k">持有收益</div>' +
+            '<div class="v num ' + cls(D.HOLD_PNL) + '" data-ah-hold>' + money(D.HOLD_PNL, { sign: true }) + '</div>' +
+          '</div>' +
+          '<div class="ahb-m">' +
+            '<div class="k">近1年</div>' +
+            '<div class="v num ' + cls(D.YEAR_PNL) + '" data-ah-year>' + money(D.YEAR_PNL, { sign: true }) + '</div>' +
+          '</div>' +
+        '</div>' +
       '</div>' +
       '<section class="sec reveal" style="margin-top:16px"><div class="card mt-card thick-card">' +
         '<div class="mt-top"><div><h3>收益曲线</h3><p>累计收益走势</p></div>' +
@@ -506,7 +549,54 @@
     return '<button class="hold-row" data-act="push:fund:' + f.code + '"><div class="n"><b>' + f.name + '</b><span><em class="tag">' + f.type + '</em>持有收益 <i class="' + cls(f.holdPnl) + '" style="font-style:normal">' + money(f.holdPnl, { sign: true }) + '</i></span></div>' +
       '<div class="a"><b>' + money(f.amount) + '</b><span class="' + cls(f.dayPnl) + '">' + money(f.dayPnl, { sign: true }) + '</span></div></button>';
   }
+  function setAssetDial(p) {
+    var ring = $('#assetDialProg'), hero = $('#assetHero');
+    if (!ring) return;
+    var r = 28, C = 2 * Math.PI * r;
+    var t = Math.max(0, Math.min(1, p == null ? +(hero && hero.dataset.dial) || 0 : p));
+    ring.style.strokeDasharray = C.toFixed(2);
+    ring.style.strokeDashoffset = (C * (1 - t)).toFixed(2);
+  }
+  function syncAssetHeroMask() {
+    var dayRet = D.TODAY_PNL / (D.TOTAL - D.TODAY_PNL) * 100;
+    var ret = $('[data-ah-ret]'), t = $('[data-ah-today]'), h = $('[data-ah-hold]'), y = $('[data-ah-year]');
+    if (ret) { ret.textContent = state.masked ? '****' : pct(dayRet, 2); ret.className = 'pct num ' + cls(D.TODAY_PNL); }
+    if (t) { t.innerHTML = money(D.TODAY_PNL, { sign: true }); t.className = 'v num ' + cls(D.TODAY_PNL); }
+    if (h) { h.innerHTML = money(D.HOLD_PNL, { sign: true }); h.className = 'v num ' + cls(D.HOLD_PNL); }
+    if (y) { y.innerHTML = money(D.YEAR_PNL, { sign: true }); y.className = 'v num ' + cls(D.YEAR_PNL); }
+    if (assetOdo) assetOdo.set(fmt(D.TOTAL), true);
+  }
+  function playAssetsWow() {
+    var hero = $('#assetHero');
+    if (!hero) return;
+    hero.classList.remove('is-wow', 'is-wow-done');
+    void hero.offsetWidth;
+    var target = +(hero.dataset.dial) || 0;
+    if (REDUCED) {
+      setAssetDial(target);
+      if (assetOdo) assetOdo.set(fmt(D.TOTAL), true);
+      hero.classList.add('is-wow', 'is-wow-done');
+      return;
+    }
+    setAssetDial(0);
+    if (assetOdo) assetOdo.set(fmt(D.TOTAL).replace(/\d/g, '0'), true);
+    hero.classList.add('is-wow');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (assetOdo) assetOdo.set(fmt(D.TOTAL));
+        var t0 = performance.now(), dur = 900;
+        (function step(now) {
+          var p = Math.min(1, (now - t0) / dur);
+          var e = 1 - Math.pow(1 - p, 3);
+          setAssetDial(target * e);
+          if (p < 1) requestAnimationFrame(step);
+          else hero.classList.add('is-wow-done');
+        })(t0);
+      });
+    });
+  }
   function mountAssets() {
+    assetOdo = new Odo($('#assetHeroVal'));
     mountainChart = new DX.Mountain($('#mtCanvas'), {
       w: 334, h: 210,
       onHover: function (i, cur, x) {
@@ -523,6 +613,7 @@
     });
     mountainChart.intro(D.mountain(mRange));
     setMtTotal();
+    playAssetsWow();
   }
   function signFmt(v) { return state.masked ? '****' : (v >= 0 ? '+' : '-') + fmt(v); }
   function setMtTotal() {
@@ -648,6 +739,8 @@
       state.mounted[tab] = true;
       TAB_MOUNT[tab] && TAB_MOUNT[tab]();
       if (tab !== 'home') reveal(page);
+    } else if (tab === 'assets') {
+      playAssetsWow();
     }
     $$('.seg', page).forEach(initSeg);
     syncHomeGoldChrome();
@@ -766,12 +859,12 @@
             var rk = Math.max(3, Math.round((0.5 - v / 60) * 1800 + i * 37));
             return '<tr><td>' + p.k + '</td><td class="num ' + cls(v) + '">' + pct(v) + '</td><td class="num ' + cls(avg) + '">' + pct(avg) + '</td><td class="rk2 num">' + rk + '/2,146</td></tr>';
           }).join('') + '</tbody></table></div>' +
-        '<button class="card mgr reveal" data-act="toast:' + f.manager + '：从业 ' + f.years + '，管理规模 ' + f.scale + '"><span class="av">' + f.manager.charAt(0) + '</span><div><b>' + f.manager + '</b><p>基金经理 · 任职 ' + f.years + ' · 规模 ' + f.scale + '</p></div>' + ic('chevR', 16, 'chev') + '</button>' +
+        '<button class="card mgr reveal" data-act="toast:' + f.manager + '：从业 ' + f.years + '，管理规模 ' + f.scale + '">' + mgrAvHtml(f.manager) + '<div><b>' + f.manager + '</b><p>基金经理 · 任职 ' + f.years + ' · 规模 ' + f.scale + '</p></div>' + ic('chevR', 16, 'chev') + '</button>' +
         '<p class="risk-foot">' + riskName(f.risk) + '产品，适合风险承受能力' + (f.risk === 'R1' ? '保守型' : f.risk === 'R2' ? '稳健型' : f.risk === 'R3' ? '平衡型' : '成长型') + '及以上投资者。<br>基金过往业绩不预示其未来表现，基金管理人管理的其他基金业绩不构成本基金业绩的保证。</p>';
       var bottom = '<div class="bottom-bar"><button class="bb-i" data-act="star">' + ic('star', 22) + '自选</button>' +
         (held ? '<button class="bb-i" data-act="toast:卖出流程在演示中未开放">' + ic('sell', 22) + '卖出</button>' : '<button class="bb-i" data-act="toast:定投计划在演示中未开放">' + ic('repeat', 22) + '定投</button>') +
         '<button class="btn btn-gold" data-act="buy:' + f.code + '">' + (money_ ? '转入' : '买入') + '</button></div>';
-      return { title: f.short, fadeTitle: true, solidAt: 40, actions: '<button class="ibtn" data-act="toast:已复制分享链接">' + ic('share', 22) + '</button>', body: body, bottom: bottom };
+      return { title: f.short, fadeTitle: true, solidAt: 40, actions: '<button class="tbtn" data-act="toast:已复制分享链接">分享</button>', body: body, bottom: bottom };
     },
     mount: function (pg, code) {
       var f = D.fundMap[code], rd = $('[data-rd]', pg), cur = null;
@@ -811,7 +904,7 @@
         '<div class="card quote reveal"><div class="qm">“</div><p>' + p.quote + '</p><div class="by">— DeanX 投顾团队 · 策略说明</div></div>' +
         '<p class="risk-foot">组合策略风险等级 ' + p.risk + '（' + riskName(p.risk) + '）。<br>业绩数据为模拟回测结果，不构成收益承诺。</p>';
       var bottom = '<div class="bottom-bar two"><button class="btn btn-line" data-act="toast:已加入自选">' + ic('star', 20) + '加自选</button><button class="btn btn-gold" data-act="buyp:' + p.id + '">买入组合</button></div>';
-      return { title: p.name, fadeTitle: true, glassBack: true, solidAt: 210, body: body, bottom: bottom, actions: '<button class="ibtn glass" data-act="toast:已复制分享链接">' + ic('share', 22) + '</button>' };
+      return { title: p.name, fadeTitle: true, glassBack: true, solidAt: 210, body: body, bottom: bottom, actions: '<button class="tbtn glass" data-act="toast:已复制分享链接">分享</button>' };
     },
     mount: function (pg, id) {
       var p = D.portfolios.find(function (x) { return x.id === id; });
@@ -851,13 +944,13 @@
     calRefCache = a[Math.floor(a.length * .9)];
     return calRefCache;
   }
-  var MORANDI = { up: [[244, 233, 229], [196, 146, 140]], down: [[232, 238, 231], [139, 162, 143]] };
-  function mix3(a, b, t) { return 'rgb(' + a.map(function (x, i) { return Math.round(x + (b[i] - x) * t); }).join(',') + ')'; }
+  var HEAT = { up: ['#F07060', '#C93A32'], down: ['#3A9B78', '#0E5644'] };
   function heatLevel(v, ref) { return Math.pow(Math.min(1, Math.abs(v) / ref), 0.75); }
+  function heatDeep(v, ref) { return heatLevel(v, ref) > 0.5; }
   function heatStyle(v, ref, we) {
-    if (we) return 'background:linear-gradient(150deg,#F4F1EC,#ECE7DF)';
-    var pal = v >= 0 ? MORANDI.up : MORANDI.down, t = heatLevel(v, ref);
-    return 'background:linear-gradient(150deg,' + mix3(pal[0], pal[1], Math.max(0, t - 0.28)) + ',' + mix3(pal[0], pal[1], Math.min(1, t + 0.12)) + ')';
+    if (we) return 'background:#ECE7DF';
+    var pal = v >= 0 ? HEAT.up : HEAT.down;
+    return 'background:' + pal[heatDeep(v, ref) ? 1 : 0];
   }
   function monthSum(y, m) {
     return D.days.reduce(function (s, d) { return d.date.getFullYear() === y && d.date.getMonth() === m ? s + d.pnl : s; }, 0);
@@ -876,7 +969,11 @@
       return {
         title: '收益日历', solidAt: 6,
         actions: '<button class="ibtn" data-act="mask"><span data-eye="22">' + ic('eye', 22) + '</span></button>',
-        body: '<div class="calp"><div class="cal-head reveal"><h2 data-mt></h2><div class="arr"><button class="ibtn" data-act="cal:-1" aria-label="上个月">' + ic('chevL', 22) + '</button><button class="ibtn" data-act="cal:1" aria-label="下个月">' + ic('chevR', 22) + '</button></div></div>' +
+        body: '<div class="calp"><div class="cal-head reveal"><div class="cal-nav">' +
+            '<button type="button" class="cal-nav-btn" data-act="cal:-1" aria-label="上个月">' + ic('chevL', 16) + '</button>' +
+            '<span class="cal-nav-m" data-mt></span>' +
+            '<button type="button" class="cal-nav-btn" data-act="cal:1" aria-label="下个月">' + ic('chevR', 16) + '</button>' +
+          '</div></div>' +
           '<div class="card cal-sum reveal" data-sum></div>' +
           '<div class="card cal-box reveal"><div class="cal-week">' + ['一', '二', '三', '四', '五', '六', '日'].map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div><div class="cal-grid" data-grid></div>' +
             '<div class="cal-legend"><span>长按任意一天，滑动查看</span><span class="sc">亏<i style="' + heatStyle(-ref, ref) + '"></i><i style="' + heatStyle(-ref * .3, ref) + '"></i><i style="' + heatStyle(ref * .3, ref) + '"></i><i style="' + heatStyle(ref, ref) + '"></i>盈</span></div>' +
@@ -900,11 +997,15 @@
           sum += d.pnl; last = d;
           if (!d.weekend) { if (d.pnl >= 0) win++; else lose++; }
           var isToday = d.i === D.days.length - 1;
-          html += '<div class="cc' + (d.weekend ? ' we' : '') + (isToday ? ' today' : '') + (!d.weekend && heatLevel(d.pnl, ref) > 0.62 ? ' deep' : '') + '" data-k="' + k + '"><i class="h" style="' + heatStyle(d.pnl, ref, d.weekend) + '"></i><span class="d">' + dday + '</span><span class="p ' + (d.weekend ? 'flat' : cls(d.pnl)) + '">' + shortV(d.pnl) + '</span></div>';
+          html += '<div class="cc' + (d.weekend ? ' we' : ' lit') + (isToday ? ' today' : '') + '" data-k="' + k + '"><i class="h" style="' + heatStyle(d.pnl, ref, d.weekend) + '"></i><span class="d">' + dday + '</span><span class="p ' + (d.weekend ? 'flat' : cls(d.pnl)) + '">' + shortV(d.pnl) + '</span></div>';
         }
         grid.innerHTML = html;
         if (dir && window.gsap && !REDUCED) gsap.fromTo(grid, { x: dir * 30, opacity: 0 }, { x: 0, opacity: 1, duration: .45, ease: 'power3.out' });
-        $('[data-sum]', pg).innerHTML = '<div><div class="k">本月收益(元)</div><div class="v big ' + cls(sum) + '">' + money(sum, { sign: true }) + '</div></div><div><div class="k">盈利天数</div><div class="v num">' + win + '<small style="font-size:12px;color:var(--ink-3)"> 天</small></div></div><div><div class="k">亏损天数</div><div class="v num">' + lose + '<small style="font-size:12px;color:var(--ink-3)"> 天</small></div></div>';
+        $('[data-sum]', pg).innerHTML =
+          '<div class="k">本月收益(元)</div><div class="k">盈利天数</div><div class="k">亏损天数</div>' +
+          '<div class="v big ' + cls(sum) + '">' + money(sum, { sign: true }) + '</div>' +
+          '<div class="v num">' + win + '<small>天</small></div>' +
+          '<div class="v num">' + lose + '<small>天</small></div>';
         select(last ? last.key : null);
       }
       function select(k) {
@@ -924,7 +1025,7 @@
         var d = dayByKey[cell.dataset.k];
         if (!d) return;
         var ctb = D.dayContrib(d).slice(0, 3);
-        pop.innerHTML = '<div class="d">' + ymd(d.date) + ' ' + D.WEEK[d.wd] + '</div><div class="v num ' + cls(d.pnl) + '" style="color:' + (d.pnl >= 0 ? '#FF8A9A' : '#6FD3AE') + '">' + signFmt(d.pnl) + '</div>' +
+        pop.innerHTML = '<div class="d">' + ymd(d.date) + ' ' + D.WEEK[d.wd] + '</div><div class="v num ' + cls(d.pnl) + '" style="color:' + (d.pnl >= 0 ? '#E25545' : '#1A7A5C') + '">' + signFmt(d.pnl) + '</div>' +
           '<div class="r"><span>当日收益率</span><b class="num">' + pct(d.ret, 3) + '</b></div><div class="r"><span>当日总资产</span><b class="num">' + (state.masked ? '****' : fmt(d.asset)) + '</b></div>' +
           (d.weekend ? '' : ctb.map(function (c) { return '<div class="r"><span>' + c.f.short + '</span><b class="num">' + signFmt(c.v) + '</b></div>'; }).join(''));
         var br = box.getBoundingClientRect(), cr = cell.getBoundingClientRect(), s = scale();
@@ -1153,7 +1254,6 @@
       '<div class="sh-body buy-body">' +
         '<div class="amt-box"><span class="cur">¥</span><span class="av num" data-av></span><i class="caret"></i><button class="all" data-b="all">全部</button></div>' +
         '<div class="amt-hint" data-hint></div>' +
-        '<div class="qamt">' + [1000, 5000, 10000, 20000].map(function (v) { return '<button data-q="' + v + '" class="num">' + (v >= 10000 ? v / 10000 + '万' : fmt(v, 0)) + '</button>'; }).join('') + '</div>' +
         '<div class="rng"><div class="tr"><i data-fill></i></div><input type="range" min="0" max="30000" step="100" data-rng aria-label="金额滑杆"></div>' +
         '<div class="rng-marks"><span>0</span><span>1万</span><span>2万</span><span>3万</span></div>' +
         '<div class="buy-sec">' +
@@ -1203,11 +1303,10 @@
       $('[data-v4]', sh).textContent = item.money ? '七日年化 ' + (item.y7 || 1.86).toFixed(2) + '%' : '净值 ' + item.nav.toFixed(4);
       rng.value = Math.min(c.v, 30000);
       fill.style.width = (Math.min(c.v, 30000) / 30000 * 100) + '%';
-      $$('[data-q]', sh).forEach(function (b) { b.classList.toggle('on', +b.dataset.q === c.v); });
       ok.disabled = c.v < 10 || c.over;
     }
     sh.addEventListener('click', function (e) {
-      var k = e.target.closest('[data-key]'), b = e.target.closest('[data-b]'), q = e.target.closest('[data-q]');
+      var k = e.target.closest('[data-key]'), b = e.target.closest('[data-b]');
       if (k) {
         var key = k.dataset.key; vib(3);
         if (key === 'ok') return submit();
@@ -1220,8 +1319,7 @@
           s.amt = s.amt === '0' ? key : s.amt + key;
         }
         update();
-      } else if (q) { s.amt = q.dataset.q; vib(4); update(); }
-      else if (b) {
+      } else if (b) {
         if (b.dataset.b === 'all') { s.amt = D.CASH_AVAIL.toFixed(2); update(); }
         if (b.dataset.b === 'prefer') { s.prefer = !s.prefer; b.classList.toggle('on', s.prefer); update(); }
         if (b.dataset.b === 'agree') { s.agree = !s.agree; b.classList.toggle('on', s.agree); }
@@ -1356,11 +1454,12 @@
     vib(5);
     refreshMoney();
     setCenter();
+    syncAssetHeroMask();
     if (homeSel >= 0 && pctOdo) pctOdo.set(String(GOALS[homeSel].v));
     var px = $('#privX'); if (px) px.textContent = state.masked ? '已开启' : '未开启';
     if (state.mounted.assets) setMtTotal();
     stack.forEach(function (s) { s.el._rerender && s.el._rerender(); });
-    var v = $('#homeHeroVal') || $('#rcValue');
+    var v = $('#homeHeroVal') || $('#rcValue') || $('#assetHeroVal');
     if (v && v.animate && !REDUCED) v.animate([{ filter: 'blur(6px)', opacity: .3 }, { filter: 'blur(0)', opacity: 1 }], { duration: 360, easing: 'ease-out' });
     toast(state.masked ? '已隐藏金额' : '已显示金额');
   }
@@ -1482,14 +1581,14 @@
   }
 
   var ANNO = {
-    home: { k: '首页', t: '东财式金顶 + 白卡', li: ['顶区 #F2A059 仅人物栏；内容区纯白底', '白卡上圆角承接总资产、走势与下方内容', '我的资产线香槟金细线；对照线弱化；左右贴边', '启动页资源齐备再进首页；Sora 数字；招行白 M + 香槟金钱包'] },
-    assets: { k: '资产', t: '拟物资产卡', li: ['顶部：上玻璃信息 / 下金箔厚缘总资产', '收益曲线与配置用厚卡片承托', '类别色差拉开：股指红、混合金、债券褐、货币浅金、组合墨黑', '区间切换为毛玻璃条'] },
+    home: { k: '首页', t: '东财式金顶 + 白卡', li: ['顶区橙渐变 + 流动弧线底纹；称呼加「先生」', '买入紫渐变；简报/交易米白底与新图标', '总资产数字底对齐；眼睛中轴；贡献卡厚阴影；名次1 #C38925', '目标条珊瑚/亮金/紫；铃铛红点 #E02740'] },
+    assets: { k: '资产', t: '深色拟物 Dial 卡', li: ['顶卡约 2/3 高：左巨号总资产，右今日收益环', '环橙→红渐变；卡底右上暖光；底三格标签+数字', '进页 wow：卡上浮 + 数字 odo + 环描边', '收益曲线与配置仍用厚卡片承托'] },
     discover: { k: '发现', t: '策略货架', li: ['大封面轮播带视差与分页指示', '组合策略含近1年、最大回撤、建议持有与迷你走势', '筛选标签即时过滤策略列表', '封面均为可替换位图位'] },
     me: { k: '我的', t: '身份与设置', li: ['中性厚卡展示姓名/风险/陪伴天数，不展示资产', '分组菜单使用毛玻璃厚卡片', '隐私模式全局脱敏'] },
     fund: { k: '二级页', t: '基金详情', li: ['大标题随滚动收进导航栏', '净值走势与业绩基准对比，可切换区间、按住读数', '持有信息、同类排名、基金经理', '左边缘右滑返回'] },
     portfolio: { k: '二级页', t: '组合详情', li: ['头图位图 + 毛玻璃返回键，滚动后导航栏实体化', '环形配置图按成分依次绘制，点图例高亮单项', '成分基金可继续下钻到基金详情'] },
-    calendar: { k: '二级页', t: '收益日历', li: ['莫兰迪渐变热力格：烟粉为盈利、灰绿为亏损，颜色越深金额越大', '长按出现浮层，按住不放在格子间滑动连续查看', '左右滑动或箭头切换月份', '下方卡片展示当日收益贡献拆分'] },
-    buy: { k: '交易', t: '买入', li: ['大金额为主视觉，快捷额 + 滑杆联动输入', '支付拆成活期+ / 储蓄卡两行清单，可切换优先活期+', '预估份额与起息日分行展示，无资金流动画', '勾选协议后键盘确认 → 密码 → 结果页'] },
+    calendar: { k: '二级页', t: '收益日历', li: ['盈亏各两档纯色实底 + 白字；休市浅灰', '顶部汇总三列对齐；胶囊换月与返回 chevron 区分', '长按浮层滑动查看；左右滑也可切月', '下方卡片展示当日收益贡献拆分'] },
+    buy: { k: '交易', t: '买入', li: ['大金额 + 滑杆（下方刻度）；无快捷额', '支付 switch 橙色；确认买入紫渐变对齐首页', '活期+ / 储蓄卡分流清单', '勾选协议后键盘确认 → 密码 → 结果页'] },
     brief: { k: '沉浸层', t: '财富简报', li: ['点击首页入口打开的全屏故事流，整屏吸附翻页', '右侧进度指示，每章进入时数字滚动、柱状生长', '最后一章生成分享卡：微缩放 + 光泽扫过'] },
     messages: { k: '二级页', t: '消息中心', li: ['分段切换通知与活动', '活动为空时展示插画空态'] },
     trades: { k: '二级页', t: '交易记录', li: ['确认中的交易以金色标记', '点击进入对应基金'] },
@@ -1501,7 +1600,7 @@
     if (!a) return;
     $('#annoCol').innerHTML =
       '<div class="anno"><div class="k">' + a.k + '</div><strong>' + a.t + '</strong><ul>' + a.li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
-      '<div class="anno"><div class="k">Design System</div><strong>香槟金 × 墨黑 · 年轻财富</strong><p>主色 #C9A86A，正文墨黑 #1D1B18，底色纯白 #FFFFFF；首页顶区 #F2A059，走势主线香槟金。涨红跌绿遵循国内习惯；数字一律等宽字形。打开左下“位图标注”可查看所有可替换位图位置。</p></div>';
+      '<div class="anno"><div class="k">Design System</div><strong>香槟金 × 墨黑 · 年轻财富</strong><p>主色 #C9A86A，正文墨黑 #1D1B18，底色纯白 #FFFFFF；首页顶区橙渐变 #F2AB59→#FF7E38，走势主线香槟金。涨红跌绿遵循国内习惯；数字一律等宽字形。打开左下“位图标注”可查看所有可替换位图位置。</p></div>';
   }
 
   /* ================= Mobile preview ================= */
