@@ -334,7 +334,8 @@
   DX.Mountain = function (canvas, cfg) {
     var W = cfg.w, H = cfg.h;
     var ctx = setupCanvas(canvas, W, H);
-    var pad = { t: 14, r: 44, b: 22, l: 4 };
+    var pad = { t: 14, r: 36, b: 22, l: 4 };
+    var yLabelRight = 4;
     var cur = null, hover = null, anim = null, cmp = null, cmpA = 0, pulse = 0, pRaf = 0;
     var self = this;
 
@@ -363,7 +364,9 @@
       var lv = layer ? smooth(layer.vals, 1.6) : null;
       var mn = 0, mx = 0;
       tot.forEach(function (v) { if (v < mn) mn = v; if (v > mx) mx = v; });
-      if (lv) lv.forEach(function (v) { if (v < mn) mn = v; if (v > mx) mx = v; });
+      cur.layers.forEach(function (L) {
+        L.vals.forEach(function (v) { if (v < mn) mn = v; if (v > mx) mx = v; });
+      });
       var span = mx - mn || 1; mn -= span * 0.08; mx += span * 0.14;
       var iw = W - pad.l - pad.r, ih = H - pad.t - pad.b, base = H - pad.b;
       var X = function (i) { return pad.l + i / (M - 1) * iw; };
@@ -371,46 +374,56 @@
       var xs = tot.map(function (_, i) { return X(i); });
 
       ctx.font = '600 10px "Noto Sans SC", sans-serif';
-      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       for (var g = 0; g <= 3; g++) {
         var v = mn + (mx - mn) * (g / 3), y = Y(v);
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r + 4, y);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y);
         ctx.strokeStyle = 'rgba(29,27,24,.05)'; ctx.lineWidth = 1; ctx.stroke();
-        ctx.fillStyle = 'rgba(29,27,24,.36)'; ctx.fillText(fmtShort(v), W - pad.r + 10, y);
+        ctx.fillStyle = 'rgba(29,27,24,.36)'; ctx.fillText(fmtShort(v), W - yLabelRight, y);
       }
       if (mn < 0) {
-        ctx.beginPath(); ctx.moveTo(pad.l, Y(0)); ctx.lineTo(W - pad.r + 4, Y(0));
+        ctx.beginPath(); ctx.moveTo(pad.l, Y(0)); ctx.lineTo(W - pad.r, Y(0));
         ctx.strokeStyle = 'rgba(29,27,24,.14)'; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
       }
 
       var ys = tot.map(Y);
-      var grd = ctx.createLinearGradient(0, Math.min.apply(null, ys), 0, base);
-      grd.addColorStop(0, 'rgba(201,168,106,.42)');
-      grd.addColorStop(.6, 'rgba(201,168,106,.12)');
-      grd.addColorStop(1, 'rgba(201,168,106,0)');
+      var fillGrd = ctx.createLinearGradient(0, Math.min.apply(null, ys), 0, base);
+      fillGrd.addColorStop(0, 'rgba(255,143,69,.36)');
+      fillGrd.addColorStop(.55, 'rgba(232,145,58,.12)');
+      fillGrd.addColorStop(1, 'rgba(255,159,74,0)');
       ctx.beginPath(); monotonePath(ctx, xs, ys);
       ctx.lineTo(X(M - 1), base); ctx.lineTo(X(0), base); ctx.closePath();
-      ctx.fillStyle = grd; ctx.fill();
+      ctx.fillStyle = fillGrd; ctx.fill();
 
-      ctx.save();
-      ctx.shadowColor = 'rgba(143,110,53,.28)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
-      ctx.beginPath(); monotonePath(ctx, xs, ys);
-      ctx.strokeStyle = '#B08A4A'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
-      ctx.restore();
-
-      if (lv && cmpA > 0) {
+      /* Category lines: always visible as soft thin strokes */
+      cur.layers.forEach(function (L) {
+        var on = cmp === L.id && cmpA > 0.02;
+        var lys = smooth(L.vals, 1.6).map(Y);
         ctx.save();
-        ctx.globalAlpha = cmpA;
-        ctx.beginPath(); monotonePath(ctx, xs, lv.map(Y));
-        ctx.strokeStyle = layer.color; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.lineCap = 'round'; ctx.stroke();
+        ctx.globalAlpha = on ? (0.28 + 0.72 * cmpA) : 0.3;
+        ctx.beginPath(); monotonePath(ctx, xs, lys);
+        ctx.strokeStyle = L.color;
+        ctx.lineWidth = on ? 2.1 : 1;
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.stroke();
         ctx.restore();
-      }
+      });
+
+      var strokeGrd = ctx.createLinearGradient(pad.l, 0, W - pad.r, 0);
+      strokeGrd.addColorStop(0, '#E8913A');
+      strokeGrd.addColorStop(.55, '#FF9A40');
+      strokeGrd.addColorStop(1, '#FFB15A');
+      ctx.save();
+      ctx.shadowColor = 'rgba(232,145,58,.32)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+      ctx.beginPath(); monotonePath(ctx, xs, ys);
+      ctx.strokeStyle = strokeGrd; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.restore();
 
       var ex = X(M - 1), ey = ys[M - 1];
       if (hover == null) {
-        ctx.beginPath(); ctx.arc(ex, ey, 6 + pulse * 8, 0, TAU); ctx.fillStyle = 'rgba(176,138,74,' + (0.28 * (1 - pulse)) + ')'; ctx.fill();
+        ctx.beginPath(); ctx.arc(ex, ey, 6 + pulse * 8, 0, TAU); ctx.fillStyle = 'rgba(255,154,64,' + (0.28 * (1 - pulse)) + ')'; ctx.fill();
         ctx.beginPath(); ctx.arc(ex, ey, 4.5, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill();
-        ctx.lineWidth = 2.4; ctx.strokeStyle = '#B08A4A'; ctx.stroke();
+        ctx.lineWidth = 2.4; ctx.strokeStyle = '#FF9A40'; ctx.stroke();
       }
 
       ctx.fillStyle = 'rgba(29,27,24,.4)'; ctx.textBaseline = 'alphabetic'; ctx.font = '600 10px "Noto Sans SC", sans-serif';
@@ -431,7 +444,7 @@
           ctx.strokeStyle = layer.color; ctx.lineWidth = 2; ctx.stroke();
         }
         ctx.beginPath(); ctx.arc(hx, ys[hover], 6, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill();
-        ctx.strokeStyle = '#B08A4A'; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.strokeStyle = '#FF9A40'; ctx.lineWidth = 2.6; ctx.stroke();
       }
     }
     function pulseLoop(now) {

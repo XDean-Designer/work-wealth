@@ -13,9 +13,16 @@
   "sliceBitmapsOnlyWhenUserAsks": false,
   "screens": [
     {
-      "capture": "home",
-      "name": "首页-东财金顶",
-      "captureId": "2635291d-32ff-41be-97e8-987579b5636e",
+      "capture": "brief",
+      "name": "财富简报",
+      "captureId": "3a2a04c8-ae5d-4c7e-92c7-746ce33e83fc",
+      "delay": 3800,
+      "selector": "#screen"
+    },
+    {
+      "capture": "discover",
+      "name": "发现",
+      "captureId": "7274a9a7-e4fd-4489-9b05-4b9783ee1fab",
       "delay": 3200,
       "selector": "#screen"
     }

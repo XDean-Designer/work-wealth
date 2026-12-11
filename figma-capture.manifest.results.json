@@ -1,15 +1,25 @@
 {
-  "finishedAt": "2026-12-10T12:35:04.115Z",
+  "finishedAt": "2026-12-11T14:03:39.698Z",
   "results": [
     {
-      "capture": "home",
-      "name": "首页-东财金顶",
-      "captureId": "2635291d-32ff-41be-97e8-987579b5636e",
-      "pageUrl": "http://127.0.0.1:8767/index.html?capture=home",
+      "capture": "brief",
+      "name": "财富简报",
+      "captureId": "3a2a04c8-ae5d-4c7e-92c7-746ce33e83fc",
+      "pageUrl": "http://127.0.0.1:8767/index.html?capture=brief",
       "ok": true,
       "status": "submitted",
       "http": 200,
-      "ms": 14636
+      "ms": 27449
+    },
+    {
+      "capture": "discover",
+      "name": "发现",
+      "captureId": "7274a9a7-e4fd-4489-9b05-4b9783ee1fab",
+      "pageUrl": "http://127.0.0.1:8767/index.html?capture=discover",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 15116
     }
   ]
 }

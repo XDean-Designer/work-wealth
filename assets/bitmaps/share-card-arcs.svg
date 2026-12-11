@@ -1,0 +1,25 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="118" height="96" viewBox="0 0 118 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="&#228;&#189;&#142;&#229;&#175;&#185;&#230;&#175;&#148;&#229;&#188;&#167;&#231;&#186;&#191;&#231;&#186;&#185;&#231;&#144;&#134;" clip-path="url(#clip0_0_8)">
+<mask id="stroke0_0_8" fill="white">
+<path d="M321 119C321 176.99 253.843 224 171 224C88.1573 224 21 176.99 21 119C21 61.0101 88.1573 14 171 14C253.843 14 321 61.0101 321 119Z"/>
+</mask>
+<ellipse id="&#229;&#188;&#167;&#231;&#186;&#191; 1" cx="171" cy="119" rx="150" ry="105" stroke-width="2" stroke="#986720" stroke-opacity="0.16" mask="url(#stroke0_0_8)"/>
+<mask id="stroke1_0_8" fill="white">
+<path d="M310 119C310 172.019 247.768 215 171 215C94.2324 215 32 172.019 32 119C32 65.9807 94.2324 23 171 23C247.768 23 310 65.9807 310 119Z"/>
+</mask>
+<ellipse id="&#229;&#188;&#167;&#231;&#186;&#191; 2" cx="171" cy="119" rx="139" ry="96" stroke-width="2" stroke="#986720" stroke-opacity="0.175" mask="url(#stroke1_0_8)"/>
+<mask id="stroke2_0_8" fill="white">
+<path d="M299 119C299 167.049 241.692 206 171 206C100.308 206 43 167.049 43 119C43 70.9512 100.308 32 171 32C241.692 32 299 70.9512 299 119Z"/>
+</mask>
+<ellipse id="&#229;&#188;&#167;&#231;&#186;&#191; 3" cx="171" cy="119" rx="128" ry="87" stroke-width="2" stroke="#986720" stroke-opacity="0.19" mask="url(#stroke2_0_8)"/>
+<mask id="stroke3_0_8" fill="white">
+<path d="M288 119C288 162.078 235.617 197 171 197C106.383 197 54 162.078 54 119C54 75.9218 106.383 41 171 41C235.617 41 288 75.9218 288 119Z"/>
+</mask>
+<ellipse id="&#229;&#188;&#167;&#231;&#186;&#191; 4" cx="171" cy="119" rx="117" ry="78" stroke-width="2" stroke="#986720" stroke-opacity="0.205" mask="url(#stroke3_0_8)"/>
+</g>
+<defs>
+<clipPath id="clip0_0_8">
+<rect width="118" height="96" fill="white"/>
+</clipPath>
+</defs>
+</svg>

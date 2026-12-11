@@ -10,8 +10,8 @@
 <title>DeanX 理财 · Wealth</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/css/app.css?v=abj" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/app.css?v=abq" />
 </head>
 <body>
 <div class="stage-brand">
@@ -87,48 +87,73 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="assets/vendor/lightweight-charts.min.js"></script>
-<script src="assets/js/data.js?v=abj"></script>
-<script src="assets/js/charts.js?v=abj"></script>
-<script src="assets/js/app.js?v=abj"></script>
+<script src="assets/js/data.js?v=abq"></script>
+<script src="assets/js/charts.js?v=abq"></script>
+<script src="assets/js/app.js?v=abq"></script>
 <script>
 (function () {
   var params = new URLSearchParams(location.search);
   var cap = params.get('capture');
   if (!cap) return;
   document.documentElement.classList.add('capture-figma');
-  function showHome() {
+  function clickAct(sel) {
+    var el = document.querySelector(sel);
+    if (el) el.click();
+  }
+  function showTab(tab) {
     document.querySelectorAll('.tab-page').forEach(function (p) { p.classList.remove('on'); });
-    var home = document.getElementById('tab-home');
-    if (home) home.classList.add('on');
+    var page = document.getElementById('tab-' + tab);
+    if (page) page.classList.add('on');
     var tb = document.getElementById('tabbar');
     if (tb) {
-      tb.querySelectorAll('.tb').forEach(function (b, i) { b.classList.toggle('on', i === 0); });
+      tb.querySelectorAll('.tb').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-tab') === tab);
+      });
     }
+    try {
+      var btn = document.querySelector('.tb[data-tab="' + tab + '"]');
+      if (btn) btn.click();
+    } catch (e) {}
   }
   function unwrapCarousels() {
     document.querySelectorAll('.hscroll, .feat').forEach(function (el) {
       el.classList.add('capture-stack');
     });
   }
-  function expandHeight() {
-    var home = document.getElementById('tab-home');
+  function expandHeight(rootSel) {
+    var root = document.querySelector(rootSel) || document.getElementById('tab-home');
     var screen = document.getElementById('screen');
     var frame = document.getElementById('frame');
     var wrap = document.querySelector('.phone-wrap');
     if (wrap) wrap.style.setProperty('--fit', '1');
-    if (!home || !screen) return;
-    home.style.height = 'auto';
-    home.style.overflow = 'visible';
-    var h = Math.ceil(Math.max(home.scrollHeight, home.offsetHeight) + 8);
+    if (!root || !screen) return;
+    root.style.height = 'auto';
+    root.style.overflow = 'visible';
+    var h = Math.ceil(Math.max(root.scrollHeight, root.offsetHeight, screen.clientHeight) + 8);
     screen.style.height = h + 'px';
     if (frame) frame.style.height = h + 'px';
     document.documentElement.style.height = 'auto';
     document.body.style.height = 'auto';
   }
   function prep() {
-    showHome();
+    if (cap === 'brief') {
+      showTab('home');
+      setTimeout(function () { clickAct('[data-act="brief"]'); }, 200);
+      setTimeout(function () { expandHeight('.brief'); }, 900);
+      setTimeout(function () { expandHeight('.brief'); }, 1800);
+      return;
+    }
+    if (cap === 'discover') {
+      showTab('discover');
+      unwrapCarousels();
+      setTimeout(function () { expandHeight('#tab-discover'); }, 700);
+      setTimeout(function () { expandHeight('#tab-discover'); }, 1600);
+      setTimeout(function () { expandHeight('#tab-discover'); }, 2800);
+      return;
+    }
+    showTab('home');
     unwrapCarousels();
-    expandHeight();
+    expandHeight('#tab-home');
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {

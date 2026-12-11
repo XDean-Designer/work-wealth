@@ -59,6 +59,9 @@
   function logoSvg() {
     return '<svg class="dx-logo" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2.8 2.4h5a5.6 5.6 0 0 1 0 11.2h-5z M8 5.1a2.9 2.9 0 1 0 0 5.8a2.9 2.9 0 1 0 0-5.8z"/><circle cx="8" cy="8" r="1.25" fill="currentColor"/></svg>';
   }
+  function shareIco(name) {
+    return '<img class="si-ico" src="assets/bitmaps/icon-share-' + name + '.svg" alt="" width="22" height="22" draggable="false">';
+  }
   function mgrAvHtml(name) {
     var src = D.managerAvatars && D.managerAvatars[name];
     var fb = (name || '?').charAt(0);
@@ -270,7 +273,7 @@
             '<div class="hscroll">' +
               D.portfolios.map(function (p) {
                 return '<button class="pick" data-act="push:portfolio:' + p.id + '">' +
-                  '<div class="cov">' + ph(p.cover, '策略封面', '', 'height:100%', 'webp') + '<span class="tag glass badge">' + p.tag + '</span></div>' +
+                  '<div class="cov">' + ph(p.cover, '策略封面', '', 'height:100%', 'png') + '<span class="tag glass badge">' + p.tag + '</span></div>' +
                   '<div class="b"><div class="t">' + p.name + '</div><div class="d">' + p.desc + '</div>' +
                   '<div class="m"><div><div class="v num ' + cls(p.y1) + '">' + pct(p.y1) + '</div><div class="k">近1年收益率</div></div>' +
                   '<div style="width:84px;height:34px">' + DX.spark(p.spark, 84, 34, '#B8955A', true) + '</div></div></div></button>';
@@ -360,11 +363,18 @@
     return [
       'assets/bitmaps/wm-hero-band.webp',
       'assets/bitmaps/wm-hero-gold.webp',
-      'assets/bitmaps/brief-ch1.webp',
-      'assets/bitmaps/cover-strategy-growth.webp',
-      'assets/bitmaps/cover-strategy-global.webp',
-      'assets/bitmaps/cover-strategy-steady.webp',
-      'assets/bitmaps/cover-strategy-cash.webp',
+      'assets/bitmaps/brief-ch1.jpg',
+      'assets/bitmaps/brief-ch2.png',
+      'assets/bitmaps/brief-ch3.png',
+      'assets/bitmaps/brief-ch4.png',
+      'assets/bitmaps/cover-strategy-growth.png',
+      'assets/bitmaps/cover-strategy-global.png',
+      'assets/bitmaps/cover-strategy-steady.png',
+      'assets/bitmaps/cover-strategy-cash.png',
+      'assets/bitmaps/cover-theme-gold.png',
+      'assets/bitmaps/cover-theme-dividend.png',
+      'assets/bitmaps/cover-theme-tech.png',
+      'assets/bitmaps/cover-theme-global.png',
       'assets/bitmaps/avatar-xueding.webp',
       'assets/bitmaps/tab-home-on.svg',
       'assets/bitmaps/coin-hand.svg',
@@ -520,13 +530,15 @@
           '</div>' +
         '</div>' +
       '</div>' +
-      '<section class="sec reveal" style="margin-top:16px"><div class="card mt-card thick-card">' +
-        '<div class="mt-top"><div><h3>收益曲线</h3><p>累计收益走势</p></div>' +
-          '<div class="seg glass-chip mt-range" data-seg="mrange">' + RANGES.map(function (r) { return '<button data-act="mrange:' + r.n + '" class="' + (r.n === mRange ? 'on' : '') + '">' + r.k + '</button>'; }).join('') + '<i class="seg-ind"></i></div></div>' +
+      '<section class="sec reveal mt-sec" style="margin-top:16px">' +
+        '<div class="mt-top"><div><h3>收益曲线</h3><p>累计收益走势</p></div></div>' +
+        '<div class="mt-range seg" data-seg="mrange">' +
+          RANGES.map(function (r) { return '<button data-act="mrange:' + r.n + '" class="' + (r.n === mRange ? 'on' : '') + '">' + r.k + '</button>'; }).join('') +
+          '<i class="seg-ind"></i></div>' +
         '<div class="mt-total" id="mtTotal"></div>' +
         '<div class="mt-canvas-wrap"><canvas id="mtCanvas"></canvas><div class="mt-tip" id="mtTip"></div></div>' +
         '<div class="mt-legend"><span class="tot"><i></i>合计</span>' + D.cats.map(function (c) { return '<button data-act="mcmp:' + c.id + '"><i style="background:' + c.color + '"></i>' + c.name + '</button>'; }).join('') + '</div>' +
-      '</div></section>' +
+      '</section>' +
       '<section class="sec reveal"><div class="sec-h"><h2>资产配置</h2><span class="sub">点击类别展开</span></div>' +
         '<div class="card alloc thick-card">' +
           '<div class="al-bar">' + D.cats.map(function (c) { return '<span style="flex-grow:' + c.share + ';background:' + c.color + '"></span>'; }).join('') + '</div>' +
@@ -613,6 +625,8 @@
     });
     mountainChart.intro(D.mountain(mRange));
     setMtTotal();
+    var mSeg = $('.mt-range[data-seg="mrange"]');
+    if (mSeg) requestAnimationFrame(function () { initSeg(mSeg); });
     playAssetsWow();
   }
   function signFmt(v) { return state.masked ? '****' : (v >= 0 ? '+' : '-') + fmt(v); }
@@ -645,7 +659,7 @@
       '<div class="chips reveal" id="dChips">' + ['精选', '稳健', '进取', '均衡', '现金管理'].map(function (t, i) { return '<button class="chip' + (i ? '' : ' on') + '" data-act="chip:' + t + '">' + t + '</button>'; }).join('') + '</div>' +
       '<div class="feat reveal" id="feat">' +
         feats.map(function (p) {
-          return '<button class="feat-card" data-act="push:portfolio:' + p.id + '">' + ph(p.cover, '策略封面', '', '', 'webp') + '<div class="veil"></div>' +
+          return '<button class="feat-card" data-act="push:portfolio:' + p.id + '">' + ph(p.cover, '策略封面', '', '', 'png') + '<div class="veil"></div>' +
             '<div class="fb"><div class="ey">' + p.ey + '</div><h3>' + p.name + '</h3><div class="fm"><b class="num">' + pct(p.y1) + '</b>近1年 · 最大回撤 ' + pct(p.maxDD) + '</div></div></button>';
         }).join('') +
       '</div>' +
@@ -655,7 +669,7 @@
       '<section class="sec reveal"><div class="sec-h"><h2>主题精选</h2></div><div class="themes">' +
         D.themes.map(function (t) {
           var f = D.fundMap[t.code];
-          return '<button class="theme" data-act="push:fund:' + t.code + '">' + ph(t.cover, '扁平插画') + '<div class="tt"><b>' + t.name + '</b><span class="num ' + cls(f.y1) + '">近1年 ' + pct(f.y1) + '</span></div></button>';
+          return '<button class="theme" data-act="push:fund:' + t.code + '">' + ph(t.cover, '主题封面', '', '', 'png') + '<div class="tt"><b>' + t.name + '</b><span class="num ' + cls(f.y1) + '">近1年 ' + pct(f.y1) + '</span></div></button>';
         }).join('') + '</div></section>' +
       '<section class="sec reveal"><div class="sec-h"><h2>热门榜单</h2><span class="sub">近1年收益率</span></div>' +
         '<div class="card rank">' + rank.map(function (f, i) {
@@ -891,7 +905,7 @@
       var p = D.portfolios.find(function (x) { return x.id === id; });
       var items = p.comp.map(function (c, i) { return { code: c.code, w: c.w, color: DONUT_COLORS[i % 5], f: D.fundMap[c.code] }; });
       var body =
-        '<div class="pf-cover">' + ph(p.cover, '策略封面', '', '', 'webp') + '<div class="pc"><div class="ey">' + p.ey + '</div><h1>' + p.name + '</h1><p>' + p.desc + '</p></div></div>' +
+        '<div class="pf-cover">' + ph(p.cover, '策略封面', '', '', 'png') + '<div class="pc"><div class="ey">' + p.ey + '</div><h1>' + p.name + '</h1><p>' + p.desc + '</p></div></div>' +
         '<div class="card pf-metrics reveal"><div><div class="v num ' + cls(p.y1) + '">' + pct(p.y1) + '</div><div class="k">近1年收益率</div></div><div><div class="v num">' + pct(p.maxDD) + '</div><div class="k">最大回撤</div></div><div><div class="v">' + p.hold + '</div><div class="k">建议持有</div></div></div>' +
         '<div class="card chart-card reveal"><div class="cc-h"><div class="lgs"><span><i style="background:#B8955A"></i>近1年组合走势</span></div><div class="rd" data-rd></div></div><canvas data-line></canvas></div>' +
         '<section class="sec reveal" style="margin-top:20px"><div class="sec-h"><h2>配置构成</h2><span class="sub">' + items.length + ' 只基金 · 季度再平衡</span></div>' +
@@ -1385,25 +1399,31 @@
       '<div class="bf-top"><div class="ttl"><span class="brand"><span class="bm" style="width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--ink-grad)">' + logoSvg() + '</span></span>财富简报</div><button class="ibtn glass" data-act="briefclose" aria-label="关闭">' + ic('close', 22) + '</button></div>' +
       '<div class="bf-prog">' + '<i></i>'.repeat(5) + '</div>' +
       '<div class="bf-track">' +
-        '<section class="bf-ch">' + ph('brief-ch1', '晚餐实拍', 'bf-img', '', 'webp') + '<div class="bf-txt"><div class="bf-ey">Daily Brief · No.341</div><div class="bf-cover-date" style="margin-top:14px">07<small>Dec</small></div>' +
+        '<section class="bf-ch">' + ph('brief-ch1', '晚餐实拍', 'bf-img', '', 'jpg') + '<div class="bf-txt"><div class="bf-ey">Daily Brief · No.341</div><div class="bf-cover-date" style="margin-top:14px">07<small>Dec</small></div>' +
           '<h2>今天，你的钱<br>多赚了一顿<em>晚餐</em></h2><p class="lead">2026 年 12 月 7 日 · 周一。花 1 分钟，看看你的钱今天做了什么。</p><div class="bf-swipe">' + ic('arrowUp', 18) + '上滑开始阅读</div></div></section>' +
-        '<section class="bf-ch" data-ch="ledger">' + ph('brief-ch2', '抽象光影', 'bf-img') + '<div class="bf-txt"><div class="bf-ey">01 · 今日账本</div><div class="bf-big up num" data-count="' + D.TODAY_PNL + '">+0.00</div>' +
+        '<section class="bf-ch" data-ch="ledger">' + ph('brief-ch2', '数字地图', 'bf-img', '', 'png') + '<div class="bf-txt"><div class="bf-ey">01 · 今日账本</div><div class="bf-big up num" data-count="' + D.TODAY_PNL + '">+0.00</div>' +
           '<p class="lead">收益率 <b class="up">' + pct(ret, 3) + '</b>，跑赢了 78% 的 DeanX 用户。下面是今天最卖力的几位：</p>' +
           '<div class="bf-ctb">' + top.map(function (f) { return '<div class="r"><span>' + f.short + '</span><div class="tr"><i data-bw="' + (Math.abs(f.dayPnl) / tmax * 100).toFixed(0) + '%" style="background:' + (f.dayPnl >= 0 ? 'var(--up)' : 'var(--down)') + '"></i></div><b class="num ' + cls(f.dayPnl) + '">' + (f.dayPnl >= 0 ? '+' : '') + f.dayPnl.toFixed(2) + '</b></div>'; }).join('') + '</div></div></section>' +
-        '<section class="bf-ch">' + ph('brief-ch3', '扁平插画', 'bf-img') + '<div class="bf-txt"><div class="bf-ey">02 · 本周节奏</div><h2>近 7 天累计<br><span class="num ' + cls(wsum) + '">' + (wsum >= 0 ? '+' : '') + fmt(wsum) + '</span></h2>' +
+        '<section class="bf-ch">' + ph('brief-ch3', '金色圆盘', 'bf-img', '', 'png') + '<div class="bf-txt"><div class="bf-ey">02 · 本周节奏</div><h2>近 7 天累计<br><span class="num ' + cls(wsum) + '">' + (wsum >= 0 ? '+' : '') + fmt(wsum) + '</span></h2>' +
           '<div class="bf-week">' + week.map(function (d) {
             var h = Math.max(6, Math.abs(d.pnl) / wmax * 100);
             return '<div class="wb"><em class="num ' + (d.weekend ? 'flat' : cls(d.pnl)) + '">' + (d.weekend ? '休' : (d.pnl >= 0 ? '+' : '') + Math.round(d.pnl)) + '</em><i style="height:' + h + '%;background:' + (d.weekend ? 'var(--ink-4)' : d.pnl >= 0 ? 'linear-gradient(180deg,#E07385,#D2455A)' : 'linear-gradient(180deg,#5DBB98,#2A9473)') + '"></i><span>' + D.WEEK[d.wd].slice(1) + '</span></div>';
           }).join('') + '</div></div></section>' +
-        '<section class="bf-ch">' + ph('brief-ch4', '抽象光影', 'bf-img') + '<div class="bf-txt"><div class="bf-ey">03 · 一条洞察</div><p class="bf-quote">混合型资产贡献了今天 ' + mixShare + '% 的收益，它也占了你 ' + mix.pct + '% 的仓位——收益与波动，总是结伴而来。</p><p class="lead" style="font-size:12px;color:var(--ink-3)">以上内容仅为数据观察，不构成投资建议。</p></div></section>' +
+        '<section class="bf-ch">' + ph('brief-ch4', '金柱币堆', 'bf-img', '', 'png') + '<div class="bf-txt"><div class="bf-ey">03 · 一条洞察</div><p class="bf-quote">混合型资产贡献了今天 ' + mixShare + '% 的收益，它也占了你 ' + mix.pct + '% 的仓位——收益与波动，总是结伴而来。</p><p class="lead" style="font-size:12px;color:var(--ink-3)">以上内容仅为数据观察，不构成投资建议。</p></div></section>' +
         '<section class="bf-ch" style="justify-content:center"><div class="bf-txt" style="margin-top:0;padding-bottom:40px"><div class="bf-ey">04 · 收藏今天</div><h2>把今天装进<br>一张<em>卡片</em></h2>' +
-          '<div class="share-card" data-share><div class="wm"></div>' + ph('share-ticket-ornament', '抽象装饰', 'orn') +
-            '<div class="sc-h"><span class="brand"><span class="bm" style="display:grid;place-items:center;background:var(--ink-grad)">' + logoSvg() + '</span>DeanX 理财</span><time>2026.12.07</time></div>' +
-            '<div class="sc-k">今日收益(元)</div><div class="sc-v up num">+' + fmt(D.TODAY_PNL) + '</div>' +
-            '<div class="sc-m"><div><div class="k">收益率</div><div class="v up num">' + pct(ret, 3) + '</div></div><div><div class="k">近7天</div><div class="v num ' + cls(wsum) + '">' + (wsum >= 0 ? '+' : '') + fmt(wsum) + '</div></div><div><div class="k">跑赢用户</div><div class="v num">78%</div></div></div>' +
-            '<p class="sc-q">慢慢变富，是一件很酷的事。</p><i class="shine"></i></div>' +
-          '<button class="btn btn-gold" style="width:100%;margin-top:18px" data-act="genshare">生成分享卡</button>' +
-          '<div class="share-acts" data-acts><button data-act="toast:已保存到相册" ><span class="si">' + ic('download', 20) + '</span>保存图片</button><button data-act="toast:已打开微信"><span class="si">' + ic('chat', 20) + '</span>微信好友</button><button data-act="toast:已打开朋友圈"><span class="si">' + ic('aperture', 20) + '</span>朋友圈</button><button data-act="toast:链接已复制"><span class="si">' + ic('link', 20) + '</span>复制链接</button></div>' +
+          '<div class="share-card" data-share>' +
+            '<div class="sc-top"><div class="sc-arcs"><img src="assets/bitmaps/share-card-arcs.svg" alt="" draggable="false"></div>' +
+              '<div class="sc-h"><span class="brand"><span class="bm"><img src="assets/bitmaps/share-card-logo.svg" alt="" draggable="false"></span>DeanX 理财</span><time>2026.12.07</time></div>' +
+              '<div class="sc-rule"></div>' +
+              '<div class="sc-k">今日收益(元)</div><div class="sc-v">+' + fmt(D.TODAY_PNL) + '</div></div>' +
+            '<div class="sc-bot"><div class="sc-m">' +
+              '<div><div class="k">收益率</div><div class="v">' + pct(ret, 3) + '</div></div>' +
+              '<div><div class="k">近7天</div><div class="v">' + (wsum >= 0 ? '+' : '') + fmt(wsum) + '</div></div>' +
+              '<div><div class="k">跑赢用户</div><div class="v">78%</div></div>' +
+            '</div><div class="sc-rule soft"></div><p class="sc-q"><i></i>慢慢变富，是一件很酷的事。</p></div>' +
+            '<i class="shine"></i></div>' +
+          '<button class="btn btn-share-gen" data-act="genshare">生成分享卡</button>' +
+          '<div class="share-acts" data-acts><button data-act="toast:已保存到相册"><span class="si">' + shareIco('save') + '</span>保存图片</button><button data-act="toast:已打开微信"><span class="si">' + shareIco('wechat') + '</span>微信好友</button><button data-act="toast:已打开朋友圈"><span class="si">' + shareIco('moments') + '</span>朋友圈</button><button data-act="toast:链接已复制"><span class="si">' + shareIco('link') + '</span>复制链接</button></div>' +
         '</div></section>' +
       '</div>';
     $('#overlayLayer').appendChild(el);
@@ -1519,6 +1539,58 @@
         break;
     }
   }
+  /* Mouse drag-to-scroll for horizontal carousels (touch keeps native scroll) */
+  (function bindHDrag() {
+    var SEL = '.hscroll, .feat, .chips';
+    var THRESH = 6;
+    var st = null;
+    function rail(e) {
+      var el = e.target.closest && e.target.closest(SEL);
+      return el && scr.contains(el) ? el : null;
+    }
+    scr.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      var el = rail(e);
+      if (!el) return;
+      st = { el: el, x: e.clientX, sl: el.scrollLeft, moved: false, pid: e.pointerId };
+    });
+    scr.addEventListener('pointermove', function (e) {
+      if (!st || e.pointerId !== st.pid) return;
+      var dx = e.clientX - st.x;
+      if (!st.moved) {
+        if (Math.abs(dx) < THRESH) return;
+        st.moved = true;
+        st.el.classList.add('is-hdrag');
+        try { st.el.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      st.el.scrollLeft = st.sl - dx;
+      e.preventDefault();
+    });
+    function end(e) {
+      if (!st || (e && e.pointerId != null && e.pointerId !== st.pid)) return;
+      if (st.moved) {
+        st.el.classList.remove('is-hdrag');
+        st.el._hdragBlock = true;
+        var el = st.el;
+        setTimeout(function () { el._hdragBlock = false; }, 0);
+      }
+      st = null;
+    }
+    scr.addEventListener('pointerup', end);
+    scr.addEventListener('pointercancel', end);
+    scr.addEventListener('lostpointercapture', end);
+    scr.addEventListener('click', function (e) {
+      var el = rail(e);
+      if (el && el._hdragBlock) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+    scr.addEventListener('dragstart', function (e) {
+      if (rail(e)) e.preventDefault();
+    }, true);
+  })();
+
   scr.addEventListener('click', function (e) {
     var t = e.target.closest('[data-act]');
     if (!t || !scr.contains(t)) return;
@@ -1582,14 +1654,14 @@
 
   var ANNO = {
     home: { k: '首页', t: '东财式金顶 + 白卡', li: ['顶区橙渐变 + 流动弧线底纹；称呼加「先生」', '买入紫渐变；简报/交易米白底与新图标', '总资产数字底对齐；眼睛中轴；贡献卡厚阴影；名次1 #C38925', '目标条珊瑚/亮金/紫；铃铛红点 #E02740'] },
-    assets: { k: '资产', t: '深色拟物 Dial 卡', li: ['顶卡约 2/3 高：左巨号总资产，右今日收益环', '环橙→红渐变；卡底右上暖光；底三格标签+数字', '进页 wow：卡上浮 + 数字 odo + 环描边', '收益曲线与配置仍用厚卡片承托'] },
+    assets: { k: '资产', t: '深色拟物 Dial 卡', li: ['顶卡约 2/3 高：左巨号总资产，右今日收益环', '环橙→红渐变；卡底右上暖光；底三格标签+数字', '进页 wow：卡上浮 + 数字 odo + 环描边', '收益曲线无卡片、左右 16；配置仍用厚卡片'] },
     discover: { k: '发现', t: '策略货架', li: ['大封面轮播带视差与分页指示', '组合策略含近1年、最大回撤、建议持有与迷你走势', '筛选标签即时过滤策略列表', '封面均为可替换位图位'] },
     me: { k: '我的', t: '身份与设置', li: ['中性厚卡展示姓名/风险/陪伴天数，不展示资产', '分组菜单使用毛玻璃厚卡片', '隐私模式全局脱敏'] },
     fund: { k: '二级页', t: '基金详情', li: ['大标题随滚动收进导航栏', '净值走势与业绩基准对比，可切换区间、按住读数', '持有信息、同类排名、基金经理', '左边缘右滑返回'] },
     portfolio: { k: '二级页', t: '组合详情', li: ['头图位图 + 毛玻璃返回键，滚动后导航栏实体化', '环形配置图按成分依次绘制，点图例高亮单项', '成分基金可继续下钻到基金详情'] },
     calendar: { k: '二级页', t: '收益日历', li: ['盈亏各两档纯色实底 + 白字；休市浅灰', '顶部汇总三列对齐；胶囊换月与返回 chevron 区分', '长按浮层滑动查看；左右滑也可切月', '下方卡片展示当日收益贡献拆分'] },
     buy: { k: '交易', t: '买入', li: ['大金额 + 滑杆（下方刻度）；无快捷额', '支付 switch 橙色；确认买入紫渐变对齐首页', '活期+ / 储蓄卡分流清单', '勾选协议后键盘确认 → 密码 → 结果页'] },
-    brief: { k: '沉浸层', t: '财富简报', li: ['点击首页入口打开的全屏故事流，整屏吸附翻页', '右侧进度指示，每章进入时数字滚动、柱状生长', '最后一章生成分享卡：微缩放 + 光泽扫过'] },
+    brief: { k: '沉浸层', t: '财富简报', li: ['点击首页入口打开的全屏故事流，整屏吸附翻页', '章节位图已换实拍/3D 素材', '分享卡琥珀金顶栏 + Space Grotesk 数字；生成后保留四宫格分享'] },
     messages: { k: '二级页', t: '消息中心', li: ['分段切换通知与活动', '活动为空时展示插画空态'] },
     trades: { k: '二级页', t: '交易记录', li: ['确认中的交易以金色标记', '点击进入对应基金'] },
     about: { k: '二级页', t: '关于', li: ['品牌头图位图 + 品牌说明'] },
