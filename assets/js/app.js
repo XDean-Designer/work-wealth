@@ -8,6 +8,7 @@
   var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var state = { tab: 'home', masked: false, briefOpen: false, mounted: {} };
   var stack = [], sheets = [];
+  var demoUi = { chip: '精选', msgTab: 0, shareGen: false, buyStep: '', briefPage: 0 };
 
   /* ================= Icons ================= */
   var IC = {
@@ -1317,6 +1318,18 @@
       }
       grid.addEventListener('pointerup', up);
       grid.addEventListener('pointercancel', function () { clearTimeout(timer); pressing = false; pop.classList.remove('on'); });
+      pg._demoPress = function () {
+        var c = $('.cc.lit[data-k]', grid) || $('.cc.today[data-k]', grid) || $('.cc[data-k]', grid);
+        if (!c) { toast('本月暂无可演示日期'); return; }
+        showPop(c);
+        vib(10);
+        clearTimeout(pg._demoPressT);
+        pg._demoPressT = setTimeout(function () {
+          pop.classList.remove('on');
+          $$('.cc', grid).forEach(function (x) { x.classList.remove('press'); });
+          select(c.dataset.k);
+        }, 2400);
+      };
       pg._cal = function (dir) {
         var nm = ym.m + dir, ny = ym.y;
         if (nm < 0) { nm = 11; ny--; } if (nm > 11) { nm = 0; ny++; }
@@ -1683,6 +1696,8 @@
       i = Math.max(0, Math.min(chs.length - 1, i));
       if (i === cur && smooth !== false) { /* still sync UI */ }
       cur = i;
+      el._bfPage = i;
+      demoUi.briefPage = i;
       var ch = chs[i];
       if (ch) ch.scrollIntoView({ behavior: smooth === false || REDUCED ? 'auto' : 'smooth', block: 'start' });
       dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
@@ -1709,8 +1724,11 @@
         var i = chs.indexOf(en.target);
         if (i < 0) return;
         cur = i;
+        el._bfPage = i;
+        demoUi.briefPage = i;
         dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
         el.classList.toggle('bf-last', i === chs.length - 1);
+        refreshDemoShell();
         if (en.target.classList.contains('seen')) return;
         en.target.classList.add('seen');
         $$('[data-bw]', en.target).forEach(function (b) { b.style.width = b.dataset.bw; });
@@ -1793,6 +1811,7 @@
     var v = $('#homeHeroVal') || $('#rcValue') || $('#assetHeroVal');
     if (v && v.animate && !REDUCED) v.animate([{ filter: 'blur(6px)', opacity: .3 }, { filter: 'blur(0)', opacity: 1 }], { duration: 360, easing: 'ease-out' });
     toast(state.masked ? '已隐藏金额' : '已显示金额');
+    if (typeof refreshDemoShell === 'function') refreshDemoShell();
   }
 
   /* ================= Actions ================= */
@@ -1832,6 +1851,7 @@
           void mtWrap.offsetWidth;
           mtWrap.classList.add('is-swap');
         }
+        refreshDemoShell();
         break;
       case 'frange': setSeg(el); el.closest('.page')._setRange(+v); vib(3); break;
       case 'alc':
@@ -1839,6 +1859,7 @@
         sub.style.height = open ? sub.scrollHeight + 'px' : '0px';
         break;
       case 'chip':
+        demoUi.chip = v;
         $$('#dChips .chip').forEach(function (c) { c.classList.toggle('on', c === el); });
         $$('#stratList .strat').forEach(function (s) { s.style.display = v === '精选' || s.dataset.tag === v ? '' : 'none'; });
         vib(3);
@@ -1848,13 +1869,16 @@
           void stratCard.offsetWidth;
           stratCard.classList.add('is-swap');
         }
+        refreshDemoShell();
         break;
       case 'dseg': el.closest('.page')._donut(+v); break;
       case 'cal': el.closest('.page')._cal(+v); break;
       case 'msg':
         setSeg(el);
+        demoUi.msgTab = +v;
         var pg = el.closest('.page');
         $$('[data-msg]', pg).forEach(function (m) { m.style.display = m.dataset.msg === v ? '' : 'none'; });
+        refreshDemoShell();
         break;
       case 'star':
         el.classList.toggle('on');
@@ -1866,6 +1890,8 @@
       case 'genshare':
         var card = $('[data-share]'); card.classList.remove('gen'); void card.offsetWidth; card.classList.add('gen');
         $('[data-acts]').classList.add('on'); el.textContent = '已生成 · 选择分享方式'; vib(12);
+        demoUi.shareGen = true;
+        refreshDemoShell();
         break;
     }
   }
@@ -1950,59 +1976,298 @@
     { id: 'assets', n: '3', t: '资产 · 收益曲线', run: function () { goTab('assets'); } },
     { id: 'calendar', n: '4', t: '收益日历 · 长按', run: function () { goTab('assets'); push('calendar'); } },
     { id: 'fund', n: '5', t: '基金详情', run: function () { goTab('assets'); push('fund', '011208'); } },
-    { id: 'buy', n: '6', t: '买入 · 账户分流', run: function () { goTab('assets'); push('fund', '011208'); setTimeout(function () { openBuy({ code: '011208' }); }, 520); } },
+    { id: 'buy', n: '6', t: '买入 · 账户分流', run: function () { demoBuyStep('amt'); } },
     { h: '更多页面' },
     { id: 'discover', n: 'D', t: '发现 · 策略货架', run: function () { goTab('discover'); } },
     { id: 'portfolio', n: 'P', t: '组合详情', run: function () { goTab('discover'); push('portfolio', 'growth'); } },
     { id: 'me', n: 'M', t: '我的 · 账户', run: function () { goTab('me'); } },
-    { id: 'messages', n: 'N', t: '消息中心', run: function () { goTab('me'); push('messages'); } }
+    { id: 'messages', n: 'N', t: '消息中心', run: function () { goTab('me'); push('messages'); } },
+    { id: 'trades', n: 'T', t: '交易记录', run: function () { goTab('me'); push('trades'); } },
+    { id: 'about', n: 'A', t: '关于 DeanX', run: function () { goTab('me'); push('about'); } },
+    { id: 'result', n: 'R', t: '买入结果', run: function () { demoBuyStep('result'); } }
   ];
+  var ROUTE_META = {};
+  ROUTES.forEach(function (r) { if (r.id) ROUTE_META[r.id] = r; });
+
+  function demoKey() {
+    if (state.briefOpen) return 'brief';
+    if (sheets.length) {
+      var sh = sheets[sheets.length - 1];
+      if (sh.classList.contains('pwd') || sh.classList.contains('buy')) return 'buy';
+    }
+    if (stack.length) return stack[stack.length - 1].name;
+    return state.tab;
+  }
+  function demoRouteId() {
+    var k = demoKey();
+    if (k === 'buy') return 'buy';
+    if (ROUTE_META[k]) return k;
+    return state.tab;
+  }
+  function demoBuyStep(step) {
+    demoUi.buyStep = step;
+    closeBrief(true);
+    closeAllSheets(true);
+    if (step === 'result') {
+      popAll(true);
+      goTab('assets');
+      push('result', { name: 'DeanX 优质成长混合A', v: 5000, cash: 3280.5, card: 1719.5, fee: 7.39 });
+      refreshDemoShell();
+      return;
+    }
+    popAll(true);
+    goTab('assets');
+    push('fund', '011208');
+    setTimeout(function () {
+      if (step === 'pwd') {
+        openPwd(
+          { name: 'DeanX 优质成长混合A', code: '011208', risk: 'R3', rate: 0.0015, nav: 1.8421, money: false },
+          { v: 5000, cash: 3280.5, card: 1719.5, fee: 7.39 }
+        );
+      } else {
+        openBuy({ code: '011208' });
+      }
+      refreshDemoShell();
+    }, 420);
+  }
+  function setDemoChip(tag) {
+    goTab('discover');
+    var el = null;
+    $$('#dChips .chip').forEach(function (c) { if (c.textContent === tag) el = c; });
+    if (el) act('chip:' + tag, el);
+    else { demoUi.chip = tag; refreshDemoShell(); }
+  }
+  function setDemoRange(n) {
+    goTab('assets');
+    var el = null;
+    $$('#tab-assets [data-act^="mrange:"]').forEach(function (b) { if (b.dataset.act === 'mrange:' + n) el = b; });
+    if (el) act('mrange:' + n, el);
+    else {
+      mRange = +n;
+      if (mountainChart) { mountainChart.set(D.mountain(mRange), true); setMtTotal(); }
+      refreshDemoShell();
+    }
+  }
+  function setDemoMsg(tab) {
+    demoUi.msgTab = +tab;
+    if (demoKey() !== 'messages') {
+      popAll(true); goTab('me'); push('messages');
+    }
+    setTimeout(function () {
+      var pg = stack.length ? stack[stack.length - 1].el : null;
+      if (!pg || stack[stack.length - 1].name !== 'messages') return;
+      var btn = null;
+      $$('.msg-seg [data-act^="msg:"]', pg).forEach(function (b) { if (b.dataset.act === 'msg:' + tab) btn = b; });
+      if (btn) act('msg:' + tab, btn);
+      else refreshDemoShell();
+    }, 80);
+  }
+  function setDemoBriefPage(i) {
+    i = +i;
+    demoUi.briefPage = i;
+    if (!state.briefOpen) {
+      goTab('home');
+      openBrief();
+      setTimeout(function () {
+        var br = $('.brief');
+        if (br && br._bfSetPage) br._bfSetPage(i, true);
+        refreshDemoShell();
+      }, 320);
+      return;
+    }
+    var br = $('.brief');
+    if (br && br._bfSetPage) br._bfSetPage(i, true);
+    refreshDemoShell();
+  }
+  function setDemoShare(gen) {
+    demoUi.shareGen = !!gen;
+    if (!state.briefOpen) {
+      goTab('home');
+      openBrief();
+      setTimeout(function () {
+        var br = $('.brief');
+        if (br && br._bfSetPage) br._bfSetPage(4, true);
+        finishShare(gen);
+      }, 360);
+      return;
+    }
+    var br = $('.brief');
+    if (br && br._bfSetPage) br._bfSetPage(4, true);
+    finishShare(gen);
+  }
+  function finishShare(gen) {
+    setTimeout(function () {
+      var card = $('[data-share]'), acts = $('[data-acts]'), btn = $('[data-act="genshare"]');
+      if (!card) { refreshDemoShell(); return; }
+      if (gen) {
+        card.classList.add('gen');
+        if (acts) acts.classList.add('on');
+        if (btn) btn.textContent = '已生成 · 选择分享方式';
+      } else {
+        card.classList.remove('gen');
+        if (acts) acts.classList.remove('on');
+        if (btn) btn.textContent = '生成分享卡';
+      }
+      refreshDemoShell();
+    }, 200);
+  }
+
+  function stateSwitchesHtml(key) {
+    var pills = function (items, cur, actPrefix) {
+      return '<div class="dn-pills">' + items.map(function (it) {
+        var id = it.id != null ? it.id : it;
+        var lab = it.lab != null ? it.lab : it;
+        var on = String(cur) === String(id) ? ' on' : '';
+        return '<button type="button" class="dn-pill' + on + '" data-demo="' + actPrefix + ':' + id + '">' + lab + '</button>';
+      }).join('') + '</div>';
+    };
+    var rows = [];
+    if (key === 'discover') {
+      rows.push('<div class="dn-state-row"><span class="dn-state-k">策略筛选</span>' +
+        pills(['精选', '稳健', '进取', '均衡', '现金管理'].map(function (t) { return { id: t, lab: t === '现金管理' ? '现金' : t }; }), demoUi.chip, 'chip') + '</div>');
+    }
+    if (key === 'assets') {
+      rows.push('<div class="dn-state-row"><span class="dn-state-k">收益区间</span>' +
+        pills(RANGES.map(function (r) { return { id: r.n, lab: r.k }; }), mRange, 'mrange') + '</div>');
+    }
+    if (key === 'calendar') {
+      rows.push('<div class="dn-state-row"><span class="dn-state-k">长按浮层</span>' +
+        '<div class="dn-pills"><button type="button" class="dn-pill" data-demo="calpress">演示一次</button></div></div>');
+    }
+    if (key === 'brief') {
+      var br = $('.brief');
+      var page = br && typeof br._bfPage === 'number' ? br._bfPage : demoUi.briefPage;
+      rows.push('<div class="dn-state-row"><span class="dn-state-k">简报章节</span>' +
+        pills([0, 1, 2, 3, 4].map(function (i) { return { id: i, lab: String(i + 1) }; }), page, 'bfpage') + '</div>');
+      rows.push('<div class="dn-state-row"><span class="dn-state-k">分享卡</span>' +
+        pills([{ id: '0', lab: '生成前' }, { id: '1', lab: '已生成' }], demoUi.shareGen ? '1' : '0', 'share') + '</div>');
+    }
+    if (key === 'buy' || key === 'result') {
+      var step = key === 'result' ? 'result' : (sheets.length && sheets[sheets.length - 1].classList.contains('pwd') ? 'pwd' : 'amt');
+      demoUi.buyStep = step;
+      rows.push('<div class="dn-state-row"><span class="dn-state-k">买入步骤</span>' +
+        pills([{ id: 'amt', lab: '金额' }, { id: 'pwd', lab: '密码' }, { id: 'result', lab: '结果' }], step, 'buystep') + '</div>');
+    }
+    if (key === 'messages') {
+      rows.push('<div class="dn-state-row"><span class="dn-state-k">消息分段</span>' +
+        pills([{ id: '0', lab: '通知' }, { id: '1', lab: '活动空态' }], demoUi.msgTab, 'msg') + '</div>');
+    }
+    return rows.join('');
+  }
+  function stateBlurb(key) {
+    if (state.masked) return '隐私模式开启，金额已脱敏为 ****。';
+    if (key === 'discover') return '当前筛选「' + demoUi.chip + '」，策略列表即时过滤。';
+    if (key === 'assets') {
+      var lab = (RANGES.find(function (r) { return r.n === mRange; }) || {}).k || '';
+      return '山形收益曲线区间：' + lab + '；无对比叠加。';
+    }
+    if (key === 'calendar') return '可点左侧「演示一次」触发长按浮层；左右滑切月。';
+    if (key === 'brief') {
+      var br = $('.brief');
+      var page = br && typeof br._bfPage === 'number' ? br._bfPage : demoUi.briefPage;
+      return '第 ' + (page + 1) + '/5 章' + (demoUi.shareGen ? ' · 分享卡已生成' : ' · 支持滚轮/滑动/键盘/进度点');
+    }
+    if (key === 'buy') {
+      var step = sheets.length && sheets[sheets.length - 1].classList.contains('pwd') ? '密码' : '金额与账户分流';
+      return '当前步骤：' + step + '。';
+    }
+    if (key === 'result') return '买入申请已提交态 · 票据时间线。';
+    if (key === 'messages') return demoUi.msgTab === 1 ? '活动空态插画' : '通知列表（含未读点）';
+    if (key === 'home') return '东财式金顶 · 铃铛胶囊 · 角标暖色水印。';
+    return '浏览中 · 可用左侧 Switch 切换关键态。';
+  }
+
+  var ANNO = {
+    home: { k: '首页', t: '东财式金顶 + 白卡', li: ['顶区橙渐变 #FFD280→#F2A059；角标暖色水印，称呼加「先生」', '铃铛胶囊弹入 + 滚动字幕；买入紫渐变，简报/交易米白底', '总资产 odo 底对齐；贡献卡厚阴影；名次 1 #C38925', '目标进度纯色条；导演轨入场（金顶→资产→贡献→精选）'] },
+    assets: { k: '资产', t: 'Dial + 山形曲线', li: ['暖色 Dial 顶卡：巨号总资产 + 今日收益环', '山形累计收益橙系描边，左右 16，无对比叠加', '进页 wow：卡上浮 + odo + 环；冷色角标水印', '配置厚卡 + 收益日历入口'] },
+    discover: { k: '发现', t: '策略货架', li: ['精选大卡视差轮播；左侧浅琥珀金罩层（不压暗画面）', '入场收束约 0.7s；chip 过滤策略列表', '主题宫格 + 热门榜；冷色角标水印', '组合行含近1年 / 最大回撤 / 建议持有 / spark'] },
+    me: { k: '我的', t: '身份与设置', li: ['圆形头像 + 厚卡身份（风险档 / 陪伴天数），不展示资产', '分组菜单毛玻璃厚卡；统计三格入口', '隐私开关全局脱敏；冷色角标水印'] },
+    fund: { k: '二级页', t: '基金详情', li: ['大标题随滚动收入导航栏', '净值走势可切区间、按住读数', '持有信息 / 同类排名 / 经理肖像卡', '左缘右滑返回'] },
+    portfolio: { k: '二级页', t: '组合详情', li: ['头图位图 + 毛玻璃返回，滚动后顶栏实体化', '环形配置依次绘制，点图例高亮', '成分可下钻基金详情'] },
+    calendar: { k: '二级页', t: '收益日历', li: ['盈亏两档实底白字；休市浅灰', '顶栏汇总三列；胶囊换月', '长按浮层滑动查看；左右滑切月', '下方拆分当日贡献'] },
+    buy: { k: '交易', t: '买入分流', li: ['大金额 + 滑杆刻度；支付优先活期+ switch', '活期+ / 招行卡分流清单（Sora 字标）', '协议勾选 → 键盘确认 → 密码 → 结果', '确认按钮紫渐变对齐首页买入'] },
+    brief: { k: '沉浸层', t: '财富简报', li: ['全屏故事流：滚轮节流 / 触控 / ↑↓ / 进度点跳章', '顶栏圆形品牌标 + 玻璃关闭钮；年报感进度条', '章内数字/条短入场；底箭头呼吸提示', '分享卡琥珀金顶 + Space Grotesk；生成后四宫格'] },
+    messages: { k: '二级页', t: '消息中心', li: ['通知 / 活动分段', '活动为空插画空态'] },
+    trades: { k: '二级页', t: '交易记录', li: ['确认中金色标记', '点击进入对应基金'] },
+    about: { k: '二级页', t: '关于', li: ['品牌头图 + 简介', '协议 / 隐私 / 版本入口'] },
+    result: { k: '交易', t: '交易结果', li: ['对勾描边 + 票据浮入', '下一交易日确认时间线'] }
+  };
+  var DS_TOKEN = '主色 #C9A86A · 墨黑 #1D1B18 · 底 #FFF；金顶橙 #FFD280→#F2A059；涨红跌绿；数字等宽。';
+
   function renderDemoNav() {
     var nav = $('#siteNav');
-    nav.innerHTML = ROUTES.map(function (r) {
-      if (r.h) return '<h3>' + r.h + '</h3>';
-      return '<button class="dn" data-route="' + r.id + '"><span class="n">' + r.n + '</span>' + r.t + '</button>';
-    }).join('') +
+    nav.innerHTML =
+      ROUTES.map(function (r) {
+        if (r.h) return '<h3>' + r.h + '</h3>';
+        return '<button class="dn" data-route="' + r.id + '"><span class="n">' + r.n + '</span>' + r.t + '</button>';
+      }).join('') +
+      '<h3>工具</h3>' +
       '<button class="dn dn-wide" data-route="__boot">重播启动加载页</button>' +
-      '<button class="dn dn-toggle" data-route="__tags">位图标注<span class="sw"></span></button>';
+      '<h3>状态</h3>' +
+      '<div class="dn-states" id="dnStates"></div>';
     nav.addEventListener('click', function (e) {
+      var demo = e.target.closest('[data-demo]');
+      if (demo) {
+        var raw = demo.getAttribute('data-demo');
+        var p = raw.split(':'), dk = p[0], dv = p.slice(1).join(':');
+        if (dk === 'chip') setDemoChip(dv);
+        else if (dk === 'mrange') setDemoRange(+dv);
+        else if (dk === 'bfpage') setDemoBriefPage(+dv);
+        else if (dk === 'share') setDemoShare(dv === '1');
+        else if (dk === 'buystep') demoBuyStep(dv);
+        else if (dk === 'msg') setDemoMsg(+dv);
+        else if (dk === 'calpress') {
+          var cal = stack.length && stack[stack.length - 1].name === 'calendar' ? stack[stack.length - 1].el : null;
+          if (cal && cal._demoPress) cal._demoPress();
+          else toast('请先打开收益日历');
+        }
+        return;
+      }
       var b = e.target.closest('[data-route]');
       if (!b) return;
-      if (b.dataset.route === '__tags') { root.classList.toggle('show-tags'); return; }
       if (b.dataset.route === '__boot') {
         root.classList.remove('is-nav-open');
         replayBootSplash();
         return;
       }
       var r = ROUTES.find(function (x) { return x.id === b.dataset.route; });
+      if (!r) return;
       closeBrief(true); closeAllSheets(true); popAll(true);
-      $$('.dn', nav).forEach(function (x) { x.classList.toggle('on', x === b); });
+      demoUi.shareGen = false; demoUi.buyStep = '';
       r.run();
       root.classList.remove('is-nav-open');
+      setTimeout(refreshDemoShell, 80);
     });
   }
 
-  var ANNO = {
-    home: { k: '首页', t: '东财式金顶 + 白卡', li: ['顶区橙渐变 + 流动弧线底纹；称呼加「先生」', '买入紫渐变；简报/交易米白底与新图标', '总资产数字底对齐；眼睛中轴；贡献卡厚阴影；名次1 #C38925', '目标条珊瑚/亮金/紫；铃铛红点 #E02740'] },
-    assets: { k: '资产', t: '深色拟物 Dial 卡', li: ['顶卡约 2/3 高：左巨号总资产，右今日收益环', '环橙→红渐变；卡底右上暖光；底三格标签+数字', '进页 wow：卡上浮 + 数字 odo + 环描边', '收益曲线无卡片、左右 16；配置仍用厚卡片'] },
-    discover: { k: '发现', t: '策略货架', li: ['大封面轮播带视差与分页指示', '组合策略含近1年、最大回撤、建议持有与迷你走势', '筛选标签即时过滤策略列表', '封面均为可替换位图位'] },
-    me: { k: '我的', t: '身份与设置', li: ['中性厚卡展示姓名/风险/陪伴天数，不展示资产', '分组菜单使用毛玻璃厚卡片', '隐私模式全局脱敏'] },
-    fund: { k: '二级页', t: '基金详情', li: ['大标题随滚动收进导航栏', '净值走势与业绩基准对比，可切换区间、按住读数', '持有信息、同类排名、基金经理', '左边缘右滑返回'] },
-    portfolio: { k: '二级页', t: '组合详情', li: ['头图位图 + 毛玻璃返回键，滚动后导航栏实体化', '环形配置图按成分依次绘制，点图例高亮单项', '成分基金可继续下钻到基金详情'] },
-    calendar: { k: '二级页', t: '收益日历', li: ['盈亏各两档纯色实底 + 白字；休市浅灰', '顶部汇总三列对齐；胶囊换月与返回 chevron 区分', '长按浮层滑动查看；左右滑也可切月', '下方卡片展示当日收益贡献拆分'] },
-    buy: { k: '交易', t: '买入', li: ['大金额 + 滑杆（下方刻度）；无快捷额', '支付 switch 橙色；确认买入紫渐变对齐首页', '活期+ / 储蓄卡分流清单', '勾选协议后键盘确认 → 密码 → 结果页'] },
-    brief: { k: '沉浸层', t: '财富简报', li: ['点击首页入口打开的全屏故事流，整屏吸附翻页', '章节位图已换实拍/3D 素材', '分享卡琥珀金顶栏 + Space Grotesk 数字；生成后保留四宫格分享'] },
-    messages: { k: '二级页', t: '消息中心', li: ['分段切换通知与活动', '活动为空时展示插画空态'] },
-    trades: { k: '二级页', t: '交易记录', li: ['确认中的交易以金色标记', '点击进入对应基金'] },
-    about: { k: '二级页', t: '关于', li: ['品牌头图位图 + 品牌说明'] },
-    result: { k: '交易', t: '交易结果', li: ['对勾描边动画 + 票据从下浮入', '15:00 后提交按下一交易日确认，时间线写清每一步'] }
-  };
+  function refreshDemoShell() {
+    var key = demoKey();
+    var route = demoRouteId();
+    var meta = ROUTE_META[route] || { t: key, n: '·' };
+    var a = ANNO[key] || ANNO[route] || { k: '原型', t: meta.t, li: ['当前视图'] };
+    var nav = $('#siteNav');
+    if (nav) {
+      $$('.dn[data-route]', nav).forEach(function (x) { x.classList.toggle('on', x.dataset.route === route); });
+      var st = $('#dnStates');
+      if (st) {
+        var sw = stateSwitchesHtml(key);
+        st.innerHTML = sw;
+        var stHead = null;
+        $$('h3', nav).forEach(function (h) { if (h.textContent === '状态') stHead = h; });
+        if (stHead) stHead.style.display = sw ? '' : 'none';
+        st.style.display = sw ? '' : 'none';
+      }
+    }
+    var col = $('#annoCol');
+    if (!col) return;
+    col.innerHTML =
+      '<div class="anno"><div class="k">' + a.k + '</div><strong>' + a.t + '</strong><ul>' +
+        a.li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="anno"><div class="k">当前态</div><strong>' + (ROUTE_META[route] ? ROUTE_META[route].t : a.t) + '</strong><p>' + stateBlurb(key) + '</p></div>' +
+      '<div class="anno"><div class="k">Tokens</div><strong>香槟金 × 墨黑</strong><p>' + DS_TOKEN + '</p></div>';
+  }
   function annotate(key) {
-    var a = ANNO[key];
-    if (!a) return;
-    $('#annoCol').innerHTML =
-      '<div class="anno"><div class="k">' + a.k + '</div><strong>' + a.t + '</strong><ul>' + a.li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
-      '<div class="anno"><div class="k">Design System</div><strong>香槟金 × 墨黑 · 年轻财富</strong><p>主色 #C9A86A，正文墨黑 #1D1B18，底色纯白 #FFFFFF；首页顶区橙渐变 #F2AB59→#FF7E38，走势主线香槟金。涨红跌绿遵循国内习惯；数字一律等宽字形。打开左下“位图标注”可查看所有可替换位图位置。</p></div>';
+    refreshDemoShell();
   }
 
   /* ================= Mobile preview ================= */
@@ -2042,7 +2307,7 @@
       if (!root.classList.contains('is-mobile') || !e.changedTouches[0]) return;
       var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
       if (Math.abs(dy) > Math.abs(dx)) return;
-      if (tx < CFG.edge && dx > CFG.openDx && !stack.length && !sheets.length && !state.briefOpen) root.classList.add('is-nav-open');
+      if (tx < CFG.edge && dx > CFG.openDx) root.classList.add('is-nav-open');
       if (root.classList.contains('is-nav-open') && dx < CFG.closeDx) root.classList.remove('is-nav-open');
     }, { passive: true });
   })();
