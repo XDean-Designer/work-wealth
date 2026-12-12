@@ -273,11 +273,12 @@
             '<div class="hh-value num" id="homeHeroVal"></div>' +
             '<div class="hh-sub num" id="homeHeroSub"></div>' +
             '<div class="home-chart" id="homeChart">' +
-              '<div class="lwc-mount" id="homeLwc" role="img" aria-label="近3月资产对比走势"></div>' +
+              '<div class="lwc-mount" id="homeLwc" role="img" aria-label="近3月资产对比走势（同起点）"></div>' +
               '<div class="chart-legend">' +
                 '<span class="l0"><i></i>我的资产</span>' +
                 '<span class="l1"><i></i>沪深300</span>' +
                 '<span class="l2"><i></i>货基</span>' +
+                '<span class="l-note">近3月 · 同起点对比</span>' +
               '</div>' +
             '</div>' +
           '</section>' +

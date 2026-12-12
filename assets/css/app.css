@@ -810,6 +810,10 @@ html:not([data-booting="1"]) .boot-splash { display: none; }
 }
 .chart-legend .l1 { color: #5B6B7A; opacity: .42; font-weight: 500; }
 .chart-legend .l2 { color: #C9A86A; opacity: .45; font-weight: 500; }
+.chart-legend .l-note {
+  margin-left: auto; font-size: 10px; font-weight: 500;
+  color: var(--ink-4); letter-spacing: .02em;
+}
 .home-hero.is-wow .hh-label,
 .home-hero.is-wow .hh-value,
 .home-hero.is-wow .hh-sub {
