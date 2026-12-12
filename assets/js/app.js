@@ -160,6 +160,44 @@
       { ms: 1800, compact: true }
     );
   }
+  var bellPillPlayed = false;
+  function playBellCapsule() {
+    var pill = $('#bellPill');
+    if (!pill || bellPillPlayed) return;
+    bellPillPlayed = true;
+    var track = $('.bp-track', pill);
+    var msg = $('.bp-msg', pill);
+    function collapse() {
+      pill.classList.remove('is-open', 'is-marquee');
+      pill.classList.add('is-closing');
+      setTimeout(function () {
+        pill.classList.remove('is-closing');
+        pill.classList.add('is-catch');
+        setTimeout(function () { pill.classList.remove('is-catch'); }, 420);
+      }, REDUCED ? 200 : 380);
+    }
+    if (REDUCED) {
+      pill.classList.add('is-open');
+      setTimeout(collapse, 1400);
+      return;
+    }
+    requestAnimationFrame(function () {
+      pill.classList.add('is-open');
+      setTimeout(function () {
+        if (!track || !msg) { setTimeout(collapse, 1600); return; }
+        var need = track.scrollWidth - msg.clientWidth;
+        if (need <= 6) {
+          setTimeout(collapse, 1700);
+          return;
+        }
+        track.style.setProperty('--bp-shift', '-' + (need + 16) + 'px');
+        var dur = Math.min(3400, Math.max(1600, need * 16));
+        track.style.animationDuration = dur + 'ms';
+        pill.classList.add('is-marquee');
+        setTimeout(collapse, dur + 180);
+      }, 520);
+    });
+  }
   island.addEventListener('click', function (e) {
     if (!island.classList.contains('open')) return;
     e.stopPropagation();
@@ -195,9 +233,9 @@
   /* ================= HOME ================= */
   var rings = null, odo = null, assetOdo = null, ringOdo = null, pctOdo = null, homeSel = -1, goalsOpened = false;
   var GOALS = [
-    { k: '年度收益目标', d: '已赚 ' + fmt(D.YEAR_PNL, 0) + ' / 30,000', s: '还差 ' + fmt(30000 - D.YEAR_PNL, 0) + '<br>预计 3 月达成', v: Math.round(D.YEAR_PNL / 30000 * 100), c1: '#F0C4B0', c2: '#FF765C', ink: '#B85A4E' },
-    { k: '本月定投进度', d: '已扣 3 / 4 期 · 每周一', s: '下次扣款 12-08<br>每期 1,000 元', v: 75, c1: '#EED9A0', c2: '#FFBC46', ink: '#9A6E12' },
-    { k: '购房首付目标', d: fmt(D.TOTAL, 0) + ' / 500,000', s: '还差 ' + fmt(500000 - D.TOTAL, 0) + '<br>预计 2028 年', v: Math.round(D.TOTAL / 500000 * 100), c1: '#C4CBF5', c2: '#5B6FE0', ink: '#3F4EB8' }
+    { k: '年度收益目标', d: '已赚 ' + fmt(D.YEAR_PNL, 0) + ' / 30,000', s: '还差 ' + fmt(30000 - D.YEAR_PNL, 0) + '<br>预计 3 月达成', v: Math.round(D.YEAR_PNL / 30000 * 100), c1: '#E8C4B4', c2: '#C97B68', ink: '#8F5346' },
+    { k: '本月定投进度', d: '已扣 3 / 4 期 · 每周一', s: '下次扣款 12-08<br>每期 1,000 元', v: 75, c1: '#E8D6AC', c2: '#C9A86A', ink: '#8F6E35' },
+    { k: '购房首付目标', d: fmt(D.TOTAL, 0) + ' / 500,000', s: '还差 ' + fmt(500000 - D.TOTAL, 0) + '<br>预计 2028 年', v: Math.round(D.TOTAL / 500000 * 100), c1: '#D9C7A2', c2: '#A68652', ink: '#6F5630' }
   ];
   function renderHome() {
     var el = $('#tab-home');
@@ -219,10 +257,13 @@
             '</div>' +
           '</div>' +
           '<div class="cbar-r">' +
-            '<button class="ibtn" data-act="islandmsg" aria-label="消息">' + ic('bell', 22) + '<i class="dot"></i></button>' +
+            '<button class="bell-pill" id="bellPill" type="button" data-act="islandmsg" aria-label="消息">' +
+              '<span class="bp-msg"><span class="bp-track"><span class="bp-text">' + ((D.messages[0] && (D.messages[0].t + ' · ' + D.messages[0].d)) || '收益已更新') + '</span></span></span>' +
+              '<span class="bp-ico">' + ic('bell', 20) + '<i class="dot"></i></span>' +
+            '</button>' +
           '</div>' +
         '</div>' +
-        '<div class="home-gold-arcs" aria-hidden="true"></div>' +
+        '<div class="tab-wm tab-wm--home" aria-hidden="true"><img src="assets/bitmaps/wm-dx-mark-warm.svg" alt="" draggable="false" /></div>' +
       '</div>' +
       '<div class="home-sheet">' +
         '<div class="home-body">' +
@@ -239,12 +280,12 @@
               '</div>' +
             '</div>' +
           '</section>' +
-          '<div class="hero-acts reveal">' +
+          '<div class="hero-acts reveal home-block home-acts">' +
             '<button class="ha primary" data-act="buy:011208">' + ic('coinHand', 18) + '买入</button>' +
             '<button class="ha ghost" data-act="brief">' + ic('brief', 18) + '财富简报<i class="ac"></i></button>' +
             '<button class="ha ghost" data-act="push:trades">' + ic('list', 18) + '交易记录</button>' +
           '</div>' +
-          '<div class="goals-card thick-card reveal">' +
+          '<div class="goals-card thick-card reveal home-block home-goals">' +
             '<div class="gc-rows">' +
               GOALS.map(function (g) {
                 return '<div class="gc-row" style="--c1:' + g.c1 + ';--c2:' + g.c2 + '">' +
@@ -254,7 +295,7 @@
               }).join('') +
             '</div>' +
           '</div>' +
-          '<section class="sec reveal">' +
+          '<section class="sec reveal home-block home-contrib">' +
             '<div class="sec-h"><h2>今日收益贡献<span class="sub">Top 5</span></h2><button class="more" data-act="tab:assets">全部持仓' + ic('chevR', 15) + '</button></div>' +
             '<div class="card contrib thick-card">' +
               '<div class="ctb-h"><span class="ctb-h-rank"></span><span class="ctb-h-n">持仓</span><span class="ctb-h-bar">拖累 · 贡献</span><span class="ctb-h-v"></span></div>' +
@@ -268,12 +309,12 @@
               }).join('') +
             '</div>' +
           '</section>' +
-          '<section class="sec reveal" style="padding:0">' +
+          '<section class="sec reveal home-block home-picks" style="padding:0">' +
             '<div class="sec-h" style="margin:0 20px 12px"><h2>为你精选</h2><button class="more" data-act="tab:discover">更多策略' + ic('chevR', 15) + '</button></div>' +
             '<div class="hscroll">' +
               D.portfolios.map(function (p) {
                 return '<button class="pick" data-act="push:portfolio:' + p.id + '">' +
-                  '<div class="cov">' + ph(p.cover, '策略封面', '', 'height:100%', 'png') + '<span class="tag glass badge">' + p.tag + '</span></div>' +
+                  '<div class="cov">' + ph(p.cover, '策略封面', '', 'height:100%', 'webp') + '<span class="tag glass badge">' + p.tag + '</span></div>' +
                   '<div class="b"><div class="t">' + p.name + '</div><div class="d">' + p.desc + '</div>' +
                   '<div class="m"><div><div class="v num ' + cls(p.y1) + '">' + pct(p.y1) + '</div><div class="k">近1年收益率</div></div>' +
                   '<div style="width:84px;height:34px">' + DX.spark(p.spark, 84, 34, '#B8955A', true) + '</div></div></div></button>';
@@ -282,12 +323,6 @@
           '</section>' +
           '<p class="risk-foot">基金过往业绩不预示其未来表现，投资需谨慎。<br>数据仅用于产品原型演示，由 <b>DeanX 理财</b> 虚构生成。</p>' +
         '</div>' +
-      '</div>' +
-      '<div class="skel-wrap" id="homeSkel">' +
-        '<div class="sk" style="width:72px;height:36px;margin:4px 20px 0;border-radius:10px"></div>' +
-        '<div class="sk" style="width:120px;height:14px;margin:18px 20px 0;border-radius:8px"></div>' +
-        '<div class="sk" style="width:220px;height:40px;margin:10px 20px 0;border-radius:12px"></div>' +
-        '<div class="sk" style="height:118px;margin:14px 20px 0;border-radius:12px"></div>' +
       '</div>';
   }
 
@@ -318,26 +353,132 @@
       requestAnimationFrame(function () { chart.classList.add('is-in'); });
     });
   }
-  function bootHome() {
+  function resetBars(scope) {
+    $$('[data-w]', scope).forEach(function (e) {
+      e.style.transition = 'none';
+      e.style.width = '0px';
+    });
+    if (scope) void scope.offsetWidth;
+    $$('[data-w]', scope).forEach(function (e) { e.style.transition = ''; });
+  }
+  function setBarsReady(scope) {
+    $$('[data-w]', scope).forEach(function (e) {
+      e.style.transition = 'none';
+      e.style.width = e.dataset.w;
+    });
+    if (scope) void scope.offsetWidth;
+    $$('[data-w]', scope).forEach(function (e) { e.style.transition = ''; });
+  }
+  function playChartDraw() {
+    var path = $('#homeChart .lwc-grad-line path');
+    if (!path) return;
+    var len = 0;
+    try { len = path.getTotalLength(); } catch (e) { return; }
+    if (!len) return;
+    path.style.transition = 'none';
+    path.style.strokeDasharray = String(len);
+    path.style.strokeDashoffset = String(len);
+    void path.getBoundingClientRect();
+    path.style.transition = 'stroke-dashoffset .95s cubic-bezier(.22, .82, .28, 1)';
+    path.style.strokeDashoffset = '0';
+  }
+  function waitImagesReady(rootEl) {
+    var imgs = $$('img', rootEl);
+    if (!imgs.length) return Promise.resolve();
+    return Promise.all(imgs.map(function (img) {
+      var ready = function () {
+        if (img.decode) return img.decode().then(function () {}, function () {});
+        return Promise.resolve();
+      };
+      if (img.complete && img.naturalWidth) return ready();
+      return new Promise(function (resolve) {
+        var done = function () { resolve(ready()); };
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+      });
+    }));
+  }
+  function waitFrames(n) {
+    n = n || 2;
+    return new Promise(function (resolve) {
+      function step(left) {
+        if (left <= 0) { resolve(); return; }
+        requestAnimationFrame(function () { step(left - 1); });
+      }
+      step(n);
+    });
+  }
+  function prepareHomeReady() {
+    var tab = $('#tab-home');
+    if (!tab) return Promise.resolve();
     var skel = $('#homeSkel');
-    function after() {
-      reveal($('#tab-home'));
-      /* Remount chart after splash so width is final and LWC is ready */
-      var host = $('#homeLwc'), tab = $('#tab-home'), cmp = tab && tab._heroCmp;
-      if (host && cmp && DX.mountHeroChart) DX.mountHeroChart(host, cmp, { height: 168 });
-      if (odo) {
-        odo.set(fmt(D.TOTAL).replace(/\d/g, '0'));
-        setTimeout(function () { setCenter(); playHeroWow(); }, 80);
-      } else playHeroWow();
-      growBars($('#tab-home'));
-      setTimeout(islandLive, REDUCED ? 200 : 1100);
+    if (skel) skel.remove();
+    mountHome();
+    resetBars(tab);
+    if (odo) odo.set(fmt(D.TOTAL).replace(/\d/g, '0'));
+    var sub = $('#homeHeroSub');
+    if (sub) { sub.className = 'hh-sub num'; sub.innerHTML = ''; }
+    var chart = $('#homeChart');
+    if (chart) chart.classList.remove('is-in');
+    var hero = $('#homeHero');
+    if (hero) hero.classList.remove('is-wow');
+    ['is-entering', 'enter-top', 'enter-legend', 'enter-acts', 'enter-goals', 'enter-contrib', 'enter-picks'].forEach(function (c) {
+      tab.classList.remove(c);
+    });
+    tab.classList.add('is-entering');
+    return waitImagesReady(tab).then(function () { return waitFrames(3); });
+  }
+  function playHomeEntrance() {
+    var tab = $('#tab-home');
+    if (!tab) return;
+    if (REDUCED) {
+      tab.classList.remove('is-entering');
+      setBarsReady(tab);
+      if (odo) odo.set(fmt(D.TOTAL));
+      setCenter();
+      playHeroWow();
+      setTimeout(playBellCapsule, 200);
+      return;
     }
-    if (!skel) { after(); return; }
-    setTimeout(function () {
-      skel.classList.add('done');
-      setTimeout(function () { skel.remove(); }, 450);
-      after();
-    }, REDUCED ? 50 : 200);
+    tab.classList.add('is-entering');
+    requestAnimationFrame(function () {
+      tab.classList.add('enter-top');
+      setTimeout(function () {
+        var hero = $('#homeHero');
+        if (hero) hero.classList.add('is-wow');
+        if (odo) {
+          odo.set(fmt(D.TOTAL).replace(/\d/g, '0'));
+          setTimeout(function () { setCenter(); }, 70);
+        } else setCenter();
+      }, 200);
+      setTimeout(function () {
+        var chart = $('#homeChart');
+        if (chart) chart.classList.add('is-in');
+        tab.classList.add('enter-legend');
+        setTimeout(playChartDraw, 90);
+      }, 460);
+      setTimeout(function () {
+        tab.classList.add('enter-acts');
+      }, 820);
+      setTimeout(function () {
+        tab.classList.add('enter-goals');
+        growBars($('.home-goals', tab) || tab);
+      }, 920);
+      setTimeout(function () {
+        tab.classList.add('enter-contrib');
+        growBars($('.home-contrib', tab) || tab);
+      }, 1120);
+      setTimeout(function () {
+        tab.classList.add('enter-picks');
+      }, 1280);
+      setTimeout(playBellCapsule, 1520);
+      setTimeout(function () {
+        tab.classList.remove('is-entering');
+      }, 2100);
+    });
+  }
+  function bootHome() {
+    playHomeEntrance();
   }
 
   /* ================= Boot splash ================= */
@@ -355,7 +496,12 @@
     return new Promise(function (resolve) {
       var img = new Image();
       img.decoding = 'async';
-      img.onload = img.onerror = function () { resolve(url); };
+      var finish = function () {
+        if (img.decode) img.decode().then(function () { resolve(url); }, function () { resolve(url); });
+        else resolve(url);
+      };
+      img.onload = finish;
+      img.onerror = function () { resolve(url); };
       img.src = url;
     });
   }
@@ -363,10 +509,15 @@
     return [
       'assets/bitmaps/wm-hero-band.webp',
       'assets/bitmaps/wm-hero-gold.webp',
+      'assets/bitmaps/wm-dx-mark-warm.svg',
       'assets/bitmaps/brief-ch1.jpg',
       'assets/bitmaps/brief-ch2.png',
       'assets/bitmaps/brief-ch3.png',
       'assets/bitmaps/brief-ch4.png',
+      'assets/bitmaps/cover-strategy-growth.webp',
+      'assets/bitmaps/cover-strategy-global.webp',
+      'assets/bitmaps/cover-strategy-steady.webp',
+      'assets/bitmaps/cover-strategy-cash.webp',
       'assets/bitmaps/cover-strategy-growth.png',
       'assets/bitmaps/cover-strategy-global.png',
       'assets/bitmaps/cover-strategy-steady.png',
@@ -380,7 +531,8 @@
       'assets/bitmaps/coin-hand.svg',
       'assets/bitmaps/logo-cmb.svg',
       'assets/bitmaps/logo-cash.svg',
-      'assets/bitmaps/logo-cmb.png'
+      'assets/bitmaps/logo-cmb.png',
+      'assets/bitmaps/wm-dx-mark.svg'
     ];
   }
   function waitForLwc() {
@@ -436,8 +588,13 @@
     var t0 = performance.now();
     var minMs = 900;
     return preloadCritical(function (pct) {
-      setBootProgress(Math.min(0.98, pct * 0.98));
+      setBootProgress(Math.min(0.92, pct * 0.92));
     }).then(function () {
+      if (hint) hint.textContent = '正在准备首页';
+      setBootProgress(0.94);
+      return prepareHomeReady();
+    }).then(function () {
+      setBootProgress(0.99);
       var remain = Math.max(0, minMs - (performance.now() - t0));
       return remain ? new Promise(function (r) { setTimeout(r, remain); }) : null;
     }).then(function () {
@@ -453,25 +610,16 @@
     closeBrief(true); closeAllSheets(true); popAll(true);
     goTab('home');
     renderHome();
-    mountHome();
     state.mounted.home = true;
     islandBooted = false;
+    bellPillPlayed = false;
     splash.classList.remove('is-ready', 'is-done');
     splash.setAttribute('aria-busy', 'true');
     setBootProgress(0);
     var hint = $('#bootHint');
     if (hint) hint.textContent = '正在同步资产数据';
     root.setAttribute('data-booting', '1');
-    var t0 = performance.now(), dur = 1500;
-    (function step(now) {
-      var p = Math.min(1, (now - t0) / dur);
-      setBootProgress(p * 0.96);
-      if (p < 1) requestAnimationFrame(step);
-      else {
-        if (hint) hint.textContent = '就绪';
-        dismissBootSplash().then(function () { bootHome(); });
-      }
-    })(t0);
+    runBootGate().then(function () { bootHome(); });
   }
 
   /* ================= ASSETS ================= */
@@ -487,11 +635,12 @@
     var dialUp = D.TODAY_PNL >= 0;
     var dialStroke = dialUp ? 'url(#ahbUpGrad)' : '#1A7A5C';
     el.innerHTML =
+      '<div class="tab-wm" aria-hidden="true"><img src="assets/bitmaps/wm-dx-mark.svg" alt="" draggable="false" /></div>' +
       '<div class="cbar" data-cbar="44"><div class="cbar-t">资产</div><div class="cbar-r">' +
         '<button class="ibtn" data-act="mask" aria-label="隐藏金额"><span data-eye="22">' + ic('eye', 22) + '</span></button>' +
         '<button class="ibtn" data-act="push:trades" aria-label="交易记录">' + ic('list', 22) + '</button></div></div>' +
-      '<h1 class="ltitle">资产<small>更新于 12-07 20:30</small></h1>' +
-      '<div class="asset-hero ah-b reveal' + (dialUp ? ' is-up' : ' is-down') + '" id="assetHero" data-dial="' + dialPct.toFixed(3) + '">' +
+      '<h1 class="ltitle as-title">资产<small>更新于 12-07 20:30</small></h1>' +
+      '<div class="asset-hero ah-b as-block as-hero' + (dialUp ? ' is-up' : ' is-down') + '" id="assetHero" data-dial="' + dialPct.toFixed(3) + '">' +
         '<div class="ahb-top">' +
           '<div class="ahb-main">' +
             '<div class="ahb-lab">总资产(元)<button data-act="mask" aria-label="隐藏金额"><span data-eye="14">' + ic('eye', 14) + '</span></button></div>' +
@@ -530,7 +679,7 @@
           '</div>' +
         '</div>' +
       '</div>' +
-      '<section class="sec reveal mt-sec" style="margin-top:16px">' +
+      '<section class="sec mt-sec as-block as-mt" style="margin-top:16px">' +
         '<div class="mt-top"><div><h3>收益曲线</h3><p>累计收益走势</p></div></div>' +
         '<div class="mt-range seg" data-seg="mrange">' +
           RANGES.map(function (r) { return '<button data-act="mrange:' + r.n + '" class="' + (r.n === mRange ? 'on' : '') + '">' + r.k + '</button>'; }).join('') +
@@ -539,7 +688,7 @@
         '<div class="mt-canvas-wrap"><canvas id="mtCanvas"></canvas><div class="mt-tip" id="mtTip"></div></div>' +
         '<div class="mt-legend"><span class="tot"><i></i>合计</span>' + D.cats.map(function (c) { return '<button data-act="mcmp:' + c.id + '"><i style="background:' + c.color + '"></i>' + c.name + '</button>'; }).join('') + '</div>' +
       '</section>' +
-      '<section class="sec reveal"><div class="sec-h"><h2>资产配置</h2><span class="sub">点击类别展开</span></div>' +
+      '<section class="sec as-block as-alloc"><div class="sec-h"><h2>资产配置</h2><span class="sub">点击类别展开</span></div>' +
         '<div class="card alloc thick-card">' +
           '<div class="al-bar">' + D.cats.map(function (c) { return '<span style="flex-grow:' + c.share + ';background:' + c.color + '"></span>'; }).join('') + '</div>' +
           D.cats.map(function (c) {
@@ -549,9 +698,9 @@
               '<div class="al-sub" data-sub="' + c.id + '">' + c.funds.map(holdRow).join('') + '</div>';
           }).join('') +
         '</div></section>' +
-      '<section class="sec reveal"><div class="sec-h"><h2>全部持仓<span class="sub">' + holds.length + ' 只</span></h2><span class="more">按金额</span></div>' +
+      '<section class="sec as-block as-holds"><div class="sec-h"><h2>全部持仓<span class="sub">' + holds.length + ' 只</span></h2><span class="more">按金额</span></div>' +
         '<div class="card holds">' + holds.map(holdRow).join('') + '</div></section>' +
-      '<section class="sec reveal"><button class="card cal-entry" data-act="push:calendar">' +
+      '<section class="sec as-block as-cal"><button class="card cal-entry" data-act="push:calendar">' +
         '<div><h3>收益日历</h3><p>12 月已有 5 个交易日</p><div class="v up">' + money(monthSum(2026, 11), { sign: true }) + '</div></div>' +
         '<div class="cal-mini">' + last35.map(function (d) { return '<i style="' + heatStyle(d.pnl, calRef, d.weekend) + '"></i>'; }).join('') + '</div>' +
       '</button></section>' +
@@ -607,6 +756,45 @@
       });
     });
   }
+  var AS_ENTER = ['enter-title', 'enter-hero', 'enter-mt', 'enter-alloc', 'enter-holds', 'enter-cal'];
+  function clearEnter(el, keys) {
+    if (!el) return;
+    el.classList.remove('is-entering', 'enter-lite');
+    (keys || []).forEach(function (k) { el.classList.remove(k); });
+  }
+  function playAssetsEntrance(full) {
+    var tab = $('#tab-assets');
+    if (!tab) return;
+    clearEnter(tab, AS_ENTER);
+    if (REDUCED) {
+      AS_ENTER.forEach(function (k) { tab.classList.add(k); });
+      playAssetsWow();
+      if (mountainChart) mountainChart.intro(D.mountain(mRange));
+      return;
+    }
+    if (!full) {
+      tab.classList.add('enter-lite');
+      playAssetsWow();
+      setTimeout(function () { tab.classList.remove('enter-lite'); }, 700);
+      return;
+    }
+    tab.classList.add('is-entering');
+    requestAnimationFrame(function () {
+      tab.classList.add('enter-title');
+      setTimeout(function () {
+        tab.classList.add('enter-hero');
+        playAssetsWow();
+      }, 140);
+      setTimeout(function () {
+        tab.classList.add('enter-mt');
+        if (mountainChart) mountainChart.intro(D.mountain(mRange));
+      }, 400);
+      setTimeout(function () { tab.classList.add('enter-alloc'); }, 760);
+      setTimeout(function () { tab.classList.add('enter-holds'); }, 940);
+      setTimeout(function () { tab.classList.add('enter-cal'); }, 1100);
+      setTimeout(function () { tab.classList.remove('is-entering'); }, 1650);
+    });
+  }
   function mountAssets() {
     assetOdo = new Odo($('#assetHeroVal'));
     mountainChart = new DX.Mountain($('#mtCanvas'), {
@@ -623,11 +811,10 @@
         $('#mtTotal').innerHTML = '<span class="v num ' + cls(cur.total[i]) + '">' + signFmt(cur.total[i]) + '</span><span class="d">截至 ' + md(d) + ' 累计</span>';
       }
     });
-    mountainChart.intro(D.mountain(mRange));
     setMtTotal();
     var mSeg = $('.mt-range[data-seg="mrange"]');
     if (mSeg) requestAnimationFrame(function () { initSeg(mSeg); });
-    playAssetsWow();
+    playAssetsEntrance(true);
   }
   function signFmt(v) { return state.masked ? '****' : (v >= 0 ? '+' : '-') + fmt(v); }
   function setMtTotal() {
@@ -653,25 +840,26 @@
     var feats = ['growth', 'global', 'steady'].map(function (id) { return D.portfolios.find(function (p) { return p.id === id; }); });
     var rank = D.funds.filter(function (f) { return f.cat !== 'money'; }).sort(function (a, b) { return b.y1 - a.y1; }).slice(0, 5);
     el.innerHTML =
+      '<div class="tab-wm" aria-hidden="true"><img src="assets/bitmaps/wm-dx-mark.svg" alt="" draggable="false" /></div>' +
       '<div class="cbar" data-cbar="44"><div class="cbar-t">发现</div><div class="cbar-r"><button class="ibtn" data-act="toast:搜索基金、组合与主题">' + ic('search', 22) + '</button></div></div>' +
-      '<h1 class="ltitle">发现<small>为长期而选</small></h1>' +
-      '<button class="search-pill reveal" data-act="toast:搜索基金、组合与主题">' + ic('search', 18) + '搜索基金 / 组合 / 主题</button>' +
-      '<div class="chips reveal" id="dChips">' + ['精选', '稳健', '进取', '均衡', '现金管理'].map(function (t, i) { return '<button class="chip' + (i ? '' : ' on') + '" data-act="chip:' + t + '">' + t + '</button>'; }).join('') + '</div>' +
-      '<div class="feat reveal" id="feat">' +
+      '<h1 class="ltitle dc-title">发现<small>为长期而选</small></h1>' +
+      '<button class="search-pill dc-block dc-search" data-act="toast:搜索基金、组合与主题">' + ic('search', 18) + '搜索基金 / 组合 / 主题</button>' +
+      '<div class="chips dc-block dc-chips" id="dChips">' + ['精选', '稳健', '进取', '均衡', '现金管理'].map(function (t, i) { return '<button class="chip' + (i ? '' : ' on') + '" data-act="chip:' + t + '">' + t + '</button>'; }).join('') + '</div>' +
+      '<div class="feat dc-block dc-feat" id="feat">' +
         feats.map(function (p) {
           return '<button class="feat-card" data-act="push:portfolio:' + p.id + '">' + ph(p.cover, '策略封面', '', '', 'png') + '<div class="veil"></div>' +
             '<div class="fb"><div class="ey">' + p.ey + '</div><h3>' + p.name + '</h3><div class="fm"><b class="num">' + pct(p.y1) + '</b>近1年 · 最大回撤 ' + pct(p.maxDD) + '</div></div></button>';
         }).join('') +
       '</div>' +
-      '<div class="feat-dots" id="featDots">' + feats.map(function (p, i) { return '<i class="' + (i ? '' : 'on') + '"></i>'; }).join('') + '</div>' +
-      '<section class="sec reveal" style="margin-top:22px"><div class="sec-h"><h2>组合策略</h2><span class="sub">DeanX 投顾团队精选</span></div>' +
+      '<div class="feat-dots dc-block dc-dots" id="featDots">' + feats.map(function (p, i) { return '<i class="' + (i ? '' : 'on') + '"></i>'; }).join('') + '</div>' +
+      '<section class="sec dc-block dc-strat" style="margin-top:22px"><div class="sec-h"><h2>组合策略</h2><span class="sub">DeanX 投顾团队精选</span></div>' +
         '<div class="card" id="stratList">' + D.portfolios.map(stratRow).join('') + '</div></section>' +
-      '<section class="sec reveal"><div class="sec-h"><h2>主题精选</h2></div><div class="themes">' +
+      '<section class="sec dc-block dc-themes"><div class="sec-h"><h2>主题精选</h2></div><div class="themes">' +
         D.themes.map(function (t) {
           var f = D.fundMap[t.code];
           return '<button class="theme" data-act="push:fund:' + t.code + '">' + ph(t.cover, '主题封面', '', '', 'png') + '<div class="tt"><b>' + t.name + '</b><span class="num ' + cls(f.y1) + '">近1年 ' + pct(f.y1) + '</span></div></button>';
         }).join('') + '</div></section>' +
-      '<section class="sec reveal"><div class="sec-h"><h2>热门榜单</h2><span class="sub">近1年收益率</span></div>' +
+      '<section class="sec dc-block dc-rank"><div class="sec-h"><h2>热门榜单</h2><span class="sub">近1年收益率</span></div>' +
         '<div class="card rank">' + rank.map(function (f, i) {
           return '<button class="rk" data-act="push:fund:' + f.code + '"><span class="no">' + (i + 1) + '</span><div class="n"><b>' + f.name + '</b><span>' + f.type + ' · ' + riskName(f.risk) + '</span></div><div class="v num ' + cls(f.y1) + '">' + pct(f.y1) + '<small>近1年</small></div></button>';
         }).join('') + '</div></section>' +
@@ -682,9 +870,32 @@
       '<div class="ms"><div><div class="v num ' + cls(p.y1) + '">' + pct(p.y1) + '</div><div class="k">近1年</div></div><div><div class="v num">' + pct(p.maxDD) + '</div><div class="k">最大回撤</div></div><div><div class="v">' + p.hold + '</div><div class="k">建议持有</div></div></div></div>' +
       DX.spark(p.spark, 92, 44, p.y1 >= 0 ? '#D2455A' : '#2A9473', true) + '</button>';
   }
+  var DC_ENTER = ['enter-title', 'enter-search', 'enter-chips', 'enter-feat', 'enter-strat', 'enter-themes', 'enter-rank'];
+  function playDiscoverEntrance(full) {
+    var tab = $('#tab-discover');
+    if (!tab) return;
+    clearEnter(tab, DC_ENTER);
+    if (REDUCED) {
+      DC_ENTER.forEach(function (k) { tab.classList.add(k); });
+      return;
+    }
+    if (!full) {
+      tab.classList.add('enter-lite');
+      setTimeout(function () { tab.classList.remove('enter-lite'); }, 650);
+      return;
+    }
+    tab.classList.add('is-entering');
+    requestAnimationFrame(function () {
+      tab.classList.add('enter-title', 'enter-search', 'enter-chips');
+      setTimeout(function () { tab.classList.add('enter-feat'); }, 80);
+      setTimeout(function () { tab.classList.add('enter-strat', 'enter-themes', 'enter-rank'); }, 220);
+      setTimeout(function () { tab.classList.remove('is-entering'); }, 720);
+    });
+  }
   function mountDiscover() {
     var feat = $('#feat'), dots = $$('#featDots i');
     function para() {
+      if (!feat) return;
       var c = feat.scrollLeft + feat.clientWidth / 2;
       $$('.feat-card', feat).forEach(function (card, i) {
         var mid = card.offsetLeft + card.offsetWidth / 2;
@@ -695,39 +906,65 @@
       var idx = Math.round(feat.scrollLeft / 346);
       dots.forEach(function (d, i) { d.classList.toggle('on', i === idx); });
     }
-    feat.addEventListener('scroll', para, { passive: true });
-    para();
+    if (feat) feat.addEventListener('scroll', para, { passive: true });
+    setTimeout(para, 280);
+    playDiscoverEntrance(true);
   }
 
   /* ================= ME ================= */
   function renderMe() {
     var el = $('#tab-me');
     el.innerHTML =
+      '<div class="tab-wm" aria-hidden="true"><img src="assets/bitmaps/wm-dx-mark.svg" alt="" draggable="false" /></div>' +
       '<div class="cbar" data-cbar="44"><div class="cbar-t">我的</div><div class="cbar-r"><button class="ibtn" data-act="islandmsg">' + ic('bell', 22) + '<i class="dot"></i></button><button class="ibtn" data-act="toast:设置">' + ic('gear', 22) + '</button></div></div>' +
-      '<div class="me-id thick-card reveal">' +
+      '<div class="me-id thick-card me-block me-card">' +
         '<div class="avatar"><img src="assets/bitmaps/avatar-xueding.webp" alt="薛鼎" width="52" height="52" decoding="async" /></div>' +
         '<div><h2>薛鼎</h2><div class="meta"><span class="tag">稳健型 C3</span><span class="days">已陪伴 486 天</span></div></div>' +
       '</div>' +
-      '<div class="mstats thick-card reveal"><button data-act="toast:3 个定投计划进行中"><div class="v num">3</div><div class="k">定投计划</div></button><button data-act="push:trades"><div class="v num">6</div><div class="k">近30天交易</div></button><button data-act="toast:2 张申购费 1 折券可用"><div class="v num">2</div><div class="k">优惠券</div></button></div>' +
-      '<div class="menu reveal">' +
+      '<div class="mstats thick-card me-block me-stats"><button data-act="toast:3 个定投计划进行中"><div class="v num">3</div><div class="k">定投计划</div></button><button data-act="push:trades"><div class="v num">6</div><div class="k">近30天交易</div></button><button data-act="toast:2 张申购费 1 折券可用"><div class="v num">2</div><div class="k">优惠券</div></button></div>' +
+      '<div class="menu me-block me-menu1">' +
         menuItem('list', '交易记录', '', 'push:trades') +
         menuItem('repeat', '我的定投', '每周一扣款', 'toast:定投管理在演示中未开放') +
         menuItem('card', '银行卡', '2 张', 'toast:招商银行 0921 · 工商银行 3318') +
         menuItem('shield', '风险测评', '稳健型 · 2026-06', 'toast:测评结果有效期至 2027-06') +
       '</div>' +
-      '<div class="menu reveal">' +
+      '<div class="menu me-block me-menu2">' +
         menuItem('bell', '消息中心', '<span class="x badge">2</span>', 'push:messages', true) +
         menuItem('eye', '隐私模式', '<span class="x" id="privX">' + (state.masked ? '已开启' : '未开启') + '</span>', 'mask', true) +
         menuItem('help', '帮助与客服', '7×24 小时', 'toast:客服在演示中未开放') +
         menuItem('info', '关于 DeanX 理财', '', 'push:about') +
       '</div>' +
-      '<p class="ver">DeanX 理财 v3.2.0 · 演示数据</p>' +
+      '<p class="ver me-block me-ver">DeanX 理财 v3.2.0 · 演示数据</p>' +
       '<p class="risk-foot" style="padding-top:8px">基金销售服务由 DeanX 基金销售有限公司（虚构）提供</p>';
   }
   function menuItem(icon, t, x, act, raw) {
     return '<button class="mi" data-act="' + act + '"><span class="mic">' + ic(icon, 18) + '</span><span class="t">' + t + '</span>' + (raw ? x : '<span class="x">' + x + '</span>') + ic('chevR', 16, 'chev') + '</button>';
   }
-  function mountMe() { /* identity card is static */ }
+  var ME_ENTER = ['enter-card', 'enter-stats', 'enter-menu1', 'enter-menu2', 'enter-ver'];
+  function playMeEntrance(full) {
+    var tab = $('#tab-me');
+    if (!tab) return;
+    clearEnter(tab, ME_ENTER);
+    if (REDUCED) {
+      ME_ENTER.forEach(function (k) { tab.classList.add(k); });
+      return;
+    }
+    if (!full) {
+      tab.classList.add('enter-lite');
+      setTimeout(function () { tab.classList.remove('enter-lite'); }, 650);
+      return;
+    }
+    tab.classList.add('is-entering');
+    requestAnimationFrame(function () {
+      tab.classList.add('enter-card');
+      setTimeout(function () { tab.classList.add('enter-stats'); }, 180);
+      setTimeout(function () { tab.classList.add('enter-menu1'); }, 340);
+      setTimeout(function () { tab.classList.add('enter-menu2'); }, 480);
+      setTimeout(function () { tab.classList.add('enter-ver'); }, 640);
+      setTimeout(function () { tab.classList.remove('is-entering'); }, 1100);
+    });
+  }
+  function mountMe() { playMeEntrance(true); }
 
   /* ================= Tab routing ================= */
   var TAB_MOUNT = { home: null, assets: mountAssets, discover: mountDiscover, me: mountMe };
@@ -752,9 +989,12 @@
     if (!state.mounted[tab]) {
       state.mounted[tab] = true;
       TAB_MOUNT[tab] && TAB_MOUNT[tab]();
-      if (tab !== 'home') reveal(page);
     } else if (tab === 'assets') {
-      playAssetsWow();
+      playAssetsEntrance(false);
+    } else if (tab === 'discover') {
+      playDiscoverEntrance(false);
+    } else if (tab === 'me') {
+      playMeEntrance(false);
     }
     $$('.seg', page).forEach(initSeg);
     syncHomeGoldChrome();
@@ -1396,20 +1636,29 @@
     var el = document.createElement('div');
     el.className = 'brief';
     el.innerHTML =
-      '<div class="bf-top"><div class="ttl"><span class="brand"><span class="bm" style="width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--ink-grad)">' + logoSvg() + '</span></span>财富简报</div><button class="ibtn glass" data-act="briefclose" aria-label="关闭">' + ic('close', 22) + '</button></div>' +
-      '<div class="bf-prog">' + '<i></i>'.repeat(5) + '</div>' +
+      '<div class="bf-top">' +
+        '<div class="ttl"><span class="bf-mark" aria-hidden="true">' + logoSvg() + '</span><span class="bf-ttl-txt">财富简报</span></div>' +
+        '<button class="ibtn glass" data-act="briefclose" aria-label="关闭">' + ic('close', 22) + '</button>' +
+      '</div>' +
+      '<div class="bf-prog" role="tablist" aria-label="章节进度">' +
+        [0, 1, 2, 3, 4].map(function (i) { return '<button type="button" class="bf-dot" data-act="bfpage:' + i + '" aria-label="第 ' + (i + 1) + ' 页"></button>'; }).join('') +
+      '</div>' +
       '<div class="bf-track">' +
         '<section class="bf-ch">' + ph('brief-ch1', '晚餐实拍', 'bf-img', '', 'jpg') + '<div class="bf-txt"><div class="bf-ey">Daily Brief · No.341</div><div class="bf-cover-date" style="margin-top:14px">07<small>Dec</small></div>' +
-          '<h2>今天，你的钱<br>多赚了一顿<em>晚餐</em></h2><p class="lead">2026 年 12 月 7 日 · 周一。花 1 分钟，看看你的钱今天做了什么。</p><div class="bf-swipe">' + ic('arrowUp', 18) + '上滑开始阅读</div></div></section>' +
+          '<h2>今天，你的钱<br>多赚了一顿<em>晚餐</em></h2><p class="lead">2026 年 12 月 7 日 · 周一。花 1 分钟，看看你的钱今天做了什么。</p><div class="bf-swipe">' + ic('arrowUp', 18) + '上滑开始阅读</div></div>' +
+          '<div class="bf-next" aria-hidden="true">' + ic('arrowUp', 16) + '</div></section>' +
         '<section class="bf-ch" data-ch="ledger">' + ph('brief-ch2', '数字地图', 'bf-img', '', 'png') + '<div class="bf-txt"><div class="bf-ey">01 · 今日账本</div><div class="bf-big up num" data-count="' + D.TODAY_PNL + '">+0.00</div>' +
           '<p class="lead">收益率 <b class="up">' + pct(ret, 3) + '</b>，跑赢了 78% 的 DeanX 用户。下面是今天最卖力的几位：</p>' +
-          '<div class="bf-ctb">' + top.map(function (f) { return '<div class="r"><span>' + f.short + '</span><div class="tr"><i data-bw="' + (Math.abs(f.dayPnl) / tmax * 100).toFixed(0) + '%" style="background:' + (f.dayPnl >= 0 ? 'var(--up)' : 'var(--down)') + '"></i></div><b class="num ' + cls(f.dayPnl) + '">' + (f.dayPnl >= 0 ? '+' : '') + f.dayPnl.toFixed(2) + '</b></div>'; }).join('') + '</div></div></section>' +
+          '<div class="bf-ctb">' + top.map(function (f) { return '<div class="r"><span>' + f.short + '</span><div class="tr"><i data-bw="' + (Math.abs(f.dayPnl) / tmax * 100).toFixed(0) + '%" style="background:' + (f.dayPnl >= 0 ? 'var(--up)' : 'var(--down)') + '"></i></div><b class="num ' + cls(f.dayPnl) + '">' + (f.dayPnl >= 0 ? '+' : '') + f.dayPnl.toFixed(2) + '</b></div>'; }).join('') + '</div></div>' +
+          '<div class="bf-next" aria-hidden="true">' + ic('arrowUp', 16) + '</div></section>' +
         '<section class="bf-ch">' + ph('brief-ch3', '金色圆盘', 'bf-img', '', 'png') + '<div class="bf-txt"><div class="bf-ey">02 · 本周节奏</div><h2>近 7 天累计<br><span class="num ' + cls(wsum) + '">' + (wsum >= 0 ? '+' : '') + fmt(wsum) + '</span></h2>' +
           '<div class="bf-week">' + week.map(function (d) {
             var h = Math.max(6, Math.abs(d.pnl) / wmax * 100);
             return '<div class="wb"><em class="num ' + (d.weekend ? 'flat' : cls(d.pnl)) + '">' + (d.weekend ? '休' : (d.pnl >= 0 ? '+' : '') + Math.round(d.pnl)) + '</em><i style="height:' + h + '%;background:' + (d.weekend ? 'var(--ink-4)' : d.pnl >= 0 ? 'linear-gradient(180deg,#E07385,#D2455A)' : 'linear-gradient(180deg,#5DBB98,#2A9473)') + '"></i><span>' + D.WEEK[d.wd].slice(1) + '</span></div>';
-          }).join('') + '</div></div></section>' +
-        '<section class="bf-ch">' + ph('brief-ch4', '金柱币堆', 'bf-img', '', 'png') + '<div class="bf-txt"><div class="bf-ey">03 · 一条洞察</div><p class="bf-quote">混合型资产贡献了今天 ' + mixShare + '% 的收益，它也占了你 ' + mix.pct + '% 的仓位——收益与波动，总是结伴而来。</p><p class="lead" style="font-size:12px;color:var(--ink-3)">以上内容仅为数据观察，不构成投资建议。</p></div></section>' +
+          }).join('') + '</div></div>' +
+          '<div class="bf-next" aria-hidden="true">' + ic('arrowUp', 16) + '</div></section>' +
+        '<section class="bf-ch">' + ph('brief-ch4', '金柱币堆', 'bf-img', '', 'png') + '<div class="bf-txt"><div class="bf-ey">03 · 一条洞察</div><p class="bf-quote">混合型资产贡献了今天 ' + mixShare + '% 的收益，它也占了你 ' + mix.pct + '% 的仓位——收益与波动，总是结伴而来。</p><p class="lead" style="font-size:12px;color:var(--ink-3)">以上内容仅为数据观察，不构成投资建议。</p></div>' +
+          '<div class="bf-next" aria-hidden="true">' + ic('arrowUp', 16) + '</div></section>' +
         '<section class="bf-ch" style="justify-content:center"><div class="bf-txt" style="margin-top:0;padding-bottom:40px"><div class="bf-ey">04 · 收藏今天</div><h2>把今天装进<br>一张<em>卡片</em></h2>' +
           '<div class="share-card" data-share>' +
             '<div class="sc-top"><div class="sc-arcs"><img src="assets/bitmaps/share-card-arcs.svg" alt="" draggable="false"></div>' +
@@ -1428,23 +1677,84 @@
       '</div>';
     $('#overlayLayer').appendChild(el);
     requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); });
-    var track = $('.bf-track', el), dots = $$('.bf-prog i', el), chs = $$('.bf-ch', el);
+    var track = $('.bf-track', el), dots = $$('.bf-prog .bf-dot', el), chs = $$('.bf-ch', el);
+    var cur = 0, paging = false, wheelLock = 0;
+    function setPage(i, smooth) {
+      i = Math.max(0, Math.min(chs.length - 1, i));
+      if (i === cur && smooth !== false) { /* still sync UI */ }
+      cur = i;
+      var ch = chs[i];
+      if (ch) ch.scrollIntoView({ behavior: smooth === false || REDUCED ? 'auto' : 'smooth', block: 'start' });
+      dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
+      el.classList.toggle('bf-last', i === chs.length - 1);
+      if (!REDUCED) {
+        el.classList.remove('bf-snap');
+        void el.offsetWidth;
+        el.classList.add('bf-snap');
+        setTimeout(function () { el.classList.remove('bf-snap'); }, 380);
+      }
+    }
+    function go(delta) {
+      if (paging) return;
+      var next = cur + delta;
+      if (next < 0 || next >= chs.length) return;
+      paging = true;
+      setPage(next, true);
+      setTimeout(function () { paging = false; }, REDUCED ? 120 : 420);
+    }
     dots[0].classList.add('on');
     var io = new IntersectionObserver(function (ents) {
       ents.forEach(function (en) {
         if (!en.isIntersecting) return;
         var i = chs.indexOf(en.target);
+        if (i < 0) return;
+        cur = i;
         dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
+        el.classList.toggle('bf-last', i === chs.length - 1);
         if (en.target.classList.contains('seen')) return;
         en.target.classList.add('seen');
         $$('[data-bw]', en.target).forEach(function (b) { b.style.width = b.dataset.bw; });
         var cnt = $('[data-count]', en.target);
         if (cnt) countUp(cnt, +cnt.dataset.count);
-        if (window.gsap && !REDUCED) gsap.fromTo($$('.bf-txt > *', en.target), { y: 24, opacity: 0 }, { y: 0, opacity: 1, stagger: .07, duration: .7, ease: 'power3.out' });
+        if (window.gsap && !REDUCED) gsap.fromTo($$('.bf-txt > *', en.target), { y: 18, opacity: 0 }, { y: 0, opacity: 1, stagger: .05, duration: .55, ease: 'power3.out' });
       });
     }, { root: track, threshold: .55 });
     chs.forEach(function (c) { io.observe(c); });
     el._io = io;
+    el._bfGo = go;
+    el._bfSetPage = setPage;
+    track.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaY) < 8) return;
+      var now = performance.now();
+      if (now - wheelLock < 480) { e.preventDefault(); return; }
+      wheelLock = now;
+      e.preventDefault();
+      go(e.deltaY > 0 ? 1 : -1);
+    }, { passive: false });
+    var touchY0 = 0, touchArmed = false;
+    track.addEventListener('touchstart', function (e) {
+      if (e.touches[0]) { touchY0 = e.touches[0].clientY; touchArmed = true; }
+    }, { passive: true });
+    track.addEventListener('touchmove', function (e) {
+      if (!touchArmed || !e.touches[0]) return;
+      var dy = e.touches[0].clientY - touchY0;
+      if (Math.abs(dy) > 28) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+    track.addEventListener('touchend', function (e) {
+      if (!touchArmed || !e.changedTouches[0]) return;
+      touchArmed = false;
+      var dy = e.changedTouches[0].clientY - touchY0;
+      if (Math.abs(dy) < 52) return;
+      go(dy < 0 ? 1 : -1);
+    }, { passive: true });
+    el._bfKey = function (e) {
+      if (!state.briefOpen) return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(1); }
+      else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+    };
+    addEventListener('keydown', el._bfKey);
     syncHomeGoldChrome();
     annotate('brief');
   }
@@ -1461,6 +1771,7 @@
     if (!el) return;
     state.briefOpen = false;
     el._io && el._io.disconnect();
+    if (el._bfKey) removeEventListener('keydown', el._bfKey);
     if (instant) el.style.transition = 'none';
     el.classList.remove('on');
     setTimeout(function () { el.remove(); }, instant ? 0 : 620);
@@ -1501,6 +1812,12 @@
         mountainChart.compare(on ? null : v); vib(3); break;
       case 'brief': openBrief(); break;
       case 'briefclose': closeBrief(); break;
+      case 'bfpage': {
+        var br = $('.brief');
+        if (br && br._bfSetPage) br._bfSetPage(+v || 0, true);
+        vib(3);
+        break;
+      }
       case 'buy': openBuy({ code: v }); break;
       case 'buyp': openBuy({ pid: v }); break;
       case 'sheetclose': closeSheet(el.closest('.sheet')); break;
@@ -1509,6 +1826,12 @@
       case 'mrange':
         mRange = +v; setSeg(el);
         mountainChart.set(D.mountain(mRange), true); setMtTotal(); vib(3);
+        var mtWrap = $('.mt-canvas-wrap');
+        if (mtWrap) {
+          mtWrap.classList.remove('is-swap');
+          void mtWrap.offsetWidth;
+          mtWrap.classList.add('is-swap');
+        }
         break;
       case 'frange': setSeg(el); el.closest('.page')._setRange(+v); vib(3); break;
       case 'alc':
@@ -1518,6 +1841,13 @@
       case 'chip':
         $$('#dChips .chip').forEach(function (c) { c.classList.toggle('on', c === el); });
         $$('#stratList .strat').forEach(function (s) { s.style.display = v === '精选' || s.dataset.tag === v ? '' : 'none'; });
+        vib(3);
+        var stratCard = $('#stratList');
+        if (stratCard) {
+          stratCard.classList.remove('is-swap');
+          void stratCard.offsetWidth;
+          stratCard.classList.add('is-swap');
+        }
         break;
       case 'dseg': el.closest('.page')._donut(+v); break;
       case 'cal': el.closest('.page')._cal(+v); break;
@@ -1723,7 +2053,6 @@
   }).join('');
   renderHome(); renderAssets(); renderDiscover(); renderMe();
   renderDemoNav();
-  mountHome();
   state.mounted.home = true;
   goTab('home');
   $('.dn[data-route="home"]').classList.add('on');
@@ -1731,7 +2060,7 @@
     root.removeAttribute('data-booting');
     var splashSkip = $('#bootSplash');
     if (splashSkip) splashSkip.remove();
-    bootHome();
+    prepareHomeReady().then(function () { bootHome(); });
   } else {
     runBootGate().then(function () { bootHome(); });
   }
