@@ -34,16 +34,16 @@
   var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
   var cats = [
-    { id: 'mix', name: '混合', color: '#E25545', r: 112, w: 7 },
-    { id: 'bond', name: '债券', color: '#D4A017', r: 102, w: 5 },
-    { id: 'equity', name: '股指', color: '#2F5BFF', r: 92, w: 8 },
-    { id: 'money', name: '货币', color: '#8A96A8', r: 82, w: 4 },
-    { id: 'folio', name: '组合', color: '#3A4454', r: 72, w: 6 }
+    { id: 'mix', name: '混合', color: '#0F1B2D', r: 112, w: 7 },
+    { id: 'bond', name: '债券', color: '#C9A86A', r: 102, w: 5 },
+    { id: 'equity', name: '股指', color: '#3F5F8F', r: 92, w: 8 },
+    { id: 'money', name: '货币', color: '#8A97AB', r: 82, w: 4 },
+    { id: 'folio', name: '组合', color: '#9A7B43', r: 72, w: 6 }
   ];
 
   var funds = [
-    { code: '000917', name: 'DeanX 现金宝', short: '现金宝', cat: 'money', type: '货币型', risk: 'R1', nav: 1.0, yield7: 1.86, dayChg: 0, y1: 1.92, maxDD: 0, amount: 40120.36, dayPnl: 1.38, holdPnl: 612.40, manager: '林知远', scale: '412.6亿', years: '8.2年' },
-    { code: '003281', name: '鼎盈货币A', short: '鼎盈货币', cat: 'money', type: '货币型', risk: 'R1', nav: 1.0, yield7: 1.78, dayChg: 0, y1: 1.78, maxDD: 0, amount: 19035.04, dayPnl: 0.66, holdPnl: 288.15, manager: '周嘉禾', scale: '186.3亿', years: '6.5年' },
+    { code: '000917', name: 'DeanX 现金宝', short: '现金宝', cat: 'money', type: '货币型', risk: 'R1', nav: 1.0, yield7: 1.86, dayChg: 0, y1: 1.92, maxDD: 0, amount: 40120.36, dayPnl: 2.04, holdPnl: 612.40, manager: '林知远', scale: '412.6亿', years: '8.2年' },
+    { code: '003281', name: '鼎盈货币A', short: '鼎盈货币', cat: 'money', type: '货币型', risk: 'R1', nav: 1.0, yield7: 1.78, dayChg: 0, y1: 1.78, maxDD: 0, amount: 19035.04, dayPnl: 0.93, holdPnl: 288.15, manager: '周嘉禾', scale: '186.3亿', years: '6.5年' },
     { code: '006612', name: 'DeanX 短债稳利A', short: '短债稳利', cat: 'bond', type: '债券型', risk: 'R2', nav: 1.2864, dayChg: 0.02, y1: 3.12, maxDD: -0.38, amount: 52300.00, dayPnl: 12.40, holdPnl: 1846.20, manager: '沈清和', scale: '96.8亿', years: '5.1年' },
     { code: '005703', name: '鼎信纯债C', short: '鼎信纯债', cat: 'bond', type: '债券型', risk: 'R2', nav: 1.0931, dayChg: 0.02, y1: 2.86, maxDD: -0.52, amount: 20001.18, dayPnl: 3.52, holdPnl: 421.66, manager: '许望舒', scale: '58.2亿', years: '4.3年' },
     { code: '011208', name: 'DeanX 优质成长混合A', short: '优质成长', cat: 'mix', type: '混合型', risk: 'R3', nav: 2.4176, dayChg: 0.47, y1: 14.62, maxDD: -12.84, amount: 86420.12, dayPnl: 402.18, holdPnl: 9864.32, manager: '陆一鸣', scale: '128.4亿', years: '7.6年' },
@@ -105,7 +105,8 @@
     var wd = d.getDay();
     days.push({ i: i, date: d, key: key(d), wd: wd, weekend: wd === 0 || wd === 6 });
   }
-  var MONEY_DAY = 2.04;
+  /* 货币类日收益 = Σ 金额 × 七日年化 ÷ 365（周末照常计息） */
+  var MONEY_DAY = r2(held.filter(function (f) { return f.cat === 'money'; }).reduce(function (s, f) { return s + f.amount * f.yield7 / 100 / 365; }, 0));
   days.forEach(function (d, i) {
     if (d.weekend) d.raw = MONEY_DAY + R.u() * 0.08;
     else d.raw = 40 + R.g() * 520 + Math.sin(i / 38) * 160 + Math.sin(i / 9) * 60;
@@ -245,7 +246,7 @@
     return {
       dates: aR.dates,
       series: [
-        { id: 'asset', name: '我的资产', color: '#F26A3D', vals: aR.vals, fill: true, width: 2 },
+        { id: 'asset', name: '我的资产', color: '#C9923C', vals: aR.vals, fill: true, width: 2 },
         { id: 'csi300', name: '沪深300', color: '#5B6B7A', vals: cR.vals, fill: false, width: 1.4 },
         { id: 'money', name: '货基', color: '#C9A86A', vals: mR.vals, fill: false, width: 1.45 }
       ]
@@ -312,21 +313,39 @@
     { id: 'global', name: '全球市场', code: '270042', cover: 'cover-theme-global' }
   ];
 
+  /* 今天 = 2026-12-07 周一 20:41。定投：沪深300 每周一 1,000 · 纳指100 每周三 500 · 全球平衡 每月 5 日 2,000（12-05 周六，顺延至 12-07）。
+     15:00 前下单按当日净值，次一交易日确认；周末不成交。 */
   var trades = [
-    { t: '12-07 14:32', type: '买入', code: '011208', amt: 5000, st: '确认中' },
-    { t: '12-05 09:00', type: '定投', code: '110030', amt: 1000, st: '已确认' },
-    { t: '12-03 10:18', type: '转入', code: '000917', amt: 8000, st: '已确认' },
-    { t: '11-28 15:42', type: '卖出', code: '008924', amt: 3200, st: '已到账' },
-    { t: '11-25 09:00', type: '定投', code: '270042', amt: 500, st: '已确认' },
-    { t: '11-18 13:06', type: '买入', code: 'P00018', amt: 6000, st: '已确认' }
+    { t: '12-07 14:32', wd: '周一', type: '买入', code: '011208', amt: 5000, st: '确认中' },
+    { t: '12-07 09:00', wd: '周一', type: '定投', code: 'P00018', amt: 2000, st: '确认中' },
+    { t: '12-07 09:00', wd: '周一', type: '定投', code: '110030', amt: 1000, st: '确认中' },
+    { t: '12-03 10:18', wd: '周四', type: '转入', code: '000917', amt: 8000, st: '已确认' },
+    { t: '12-02 09:00', wd: '周三', type: '定投', code: '270042', amt: 500, st: '已确认' },
+    { t: '11-30 09:00', wd: '周一', type: '定投', code: '110030', amt: 1000, st: '已确认' },
+    { t: '11-27 14:42', wd: '周五', type: '卖出', code: '008924', amt: 3200, st: '已到账' },
+    { t: '11-25 09:00', wd: '周三', type: '定投', code: '270042', amt: 500, st: '已确认' },
+    { t: '11-23 09:00', wd: '周一', type: '定投', code: '110030', amt: 1000, st: '已确认' },
+    { t: '11-18 13:06', wd: '周三', type: '买入', code: 'P00018', amt: 6000, st: '已确认' },
+    { t: '11-18 09:00', wd: '周三', type: '定投', code: '270042', amt: 500, st: '已确认' },
+    { t: '11-16 09:00', wd: '周一', type: '定投', code: '110030', amt: 1000, st: '已确认' },
+    { t: '11-11 09:00', wd: '周三', type: '定投', code: '270042', amt: 500, st: '已确认' },
+    { t: '11-09 09:00', wd: '周一', type: '定投', code: '110030', amt: 1000, st: '已确认' }
   ];
-
+  var topDay = held.slice().sort(function (a, b) { return b.dayPnl - a.dayPnl; })[0];
   var messages = [
-    { ic: 'trend', t: '收益已更新', s: '12-07 20:30', d: '今日收益 +612.08 元，优质成长混合贡献最多。', unread: true },
-    { ic: 'repeat', t: '定投扣款成功', s: '12-05 09:02', d: '沪深300指数增强A 本期定投 1,000.00 元已扣款，预计 12-08 确认份额。', unread: true },
+    { ic: 'trend', t: '收益已更新', s: '12-07 20:30', d: '今日收益 +' + TODAY_PNL.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' 元，' + topDay.short + '贡献最多。', unread: true },
+    { ic: 'repeat', t: '定投扣款成功', s: '12-07 09:02', d: '沪深300指数增强A 本期定投 1,000.00 元已扣款，预计 12-08 确认份额。', unread: true },
     { ic: 'shield', t: '账户安全提醒', s: '12-01 21:14', d: '你的账户在新设备 iPhone 15 Pro 登录，如非本人操作请及时修改密码。' },
     { ic: 'brief', t: '基金分红公告', s: '11-26 10:00', d: '鼎信纯债C 将于 11-30 进行年度分红，每 10 份派发 0.12 元。' }
   ];
+  var DCA = [
+    { code: '110030', amt: 1000, rule: '每周一', next: '12-14' },
+    { code: '270042', amt: 500, rule: '每周三', next: '12-09' },
+    { code: 'P00018', amt: 2000, rule: '每月 5 日', next: '01-05' }
+  ];
+  /* 年内（2026-01-01 起）累计收益，由逐日收益汇总，不手填 */
+  var YTD_PNL = r2(days.filter(function (d) { return d.date.getFullYear() === TODAY.getFullYear(); }).reduce(function (s, d) { return s + d.pnl; }, 0));
+  var YTD_DAYS = days.filter(function (d) { return d.date.getFullYear() === TODAY.getFullYear(); }).length;
 
   var months = [];
   days.forEach(function (d) { if (d.date.getDate() === 1) months.push({ i: d.i, label: (d.date.getMonth() + 1) + '月' }); });
@@ -335,6 +354,7 @@
   window.DX.data = {
     TODAY: TODAY, WEEK: WEEK, key: key, pad: pad,
     TOTAL: TOTAL, TODAY_PNL: TODAY_PNL, HOLD_PNL: HOLD_PNL, YEAR_PNL: YEAR_PNL, YESTERDAY_PNL: YESTERDAY_PNL,
+    YTD_PNL: YTD_PNL, YTD_DAYS: YTD_DAYS, DCA: DCA,
     YEAR_RET: YEAR_PNL / (TOTAL - YEAR_PNL) * 100,
     CASH_AVAIL: 12840.00, CARD_LIMIT: 50000,
     cats: cats, funds: funds, fundMap: fundMap, held: held, managerAvatars: managerAvatars,

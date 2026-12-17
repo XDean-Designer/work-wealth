@@ -1,15 +1,15 @@
 /* ============ Tokens ============ */
 :root {
-  --bg: #FFFFFF;
-  --bg-2: #F3F2F0;
+  --bg: #FAF8F4;
+  --bg-2: #F0EDE6;
   --surface: #FFFFFF;
-  --surface-2: #F7F6F4;
-  --ink: #141210;
-  --ink-2: #4A443C;
-  --ink-3: #8A8278;
-  --ink-4: #B8AFA2;
-  --line: rgba(20, 18, 16, .08);
-  --line-2: rgba(20, 18, 16, .14);
+  --surface-2: #F6F4EF;
+  --ink: #0F1B2D;
+  --ink-2: #3A4658;
+  --ink-3: #7B8696;
+  --ink-4: #AEB6C2;
+  --line: rgba(15, 27, 45, .08);
+  --line-2: rgba(15, 27, 45, .12);
 
   --gold: #C9A86A;
   --gold-1: #E8D6AC;
@@ -20,7 +20,7 @@
   /* G2 · nearly flat champagne gold (no scorched brown) */
   --gold-grad: linear-gradient(180deg, #D4B878 0%, #C9A86A 100%);
   --gold-ink: #4A3417;
-  --ink-grad: linear-gradient(135deg, #3A332B 0%, #1D1B18 100%);
+  --ink-grad: linear-gradient(135deg, #1D2F4D 0%, #0F1B2D 100%);
   --foil: linear-gradient(160deg, #F0E4C8 0%, #E2CB92 48%, #C9A86A 100%);
 
   /* Hero accent D · plum curve (non-green); CTA uses ink */
@@ -28,10 +28,10 @@
   --plum-2: #6B5A7E;
   --plum-soft: rgba(74, 58, 92, .12);
 
-  --up: #E25545;
-  --down: #1A7A5C;
-  --up-soft: rgba(226, 85, 69, .1);
-  --down-soft: rgba(26, 122, 92, .1);
+  --up: #D94557;
+  --down: #1E8E6A;
+  --up-soft: rgba(217, 69, 87, .1);
+  --down-soft: rgba(30, 142, 106, .1);
   --dawn-wash: linear-gradient(180deg, #FFD497 0%, #FFF3AE 42%, rgba(255, 255, 255, 0) 100%);
 
   --glass: rgba(255, 255, 255, .78);
@@ -41,7 +41,7 @@
   --sh-2: 0 2px 8px rgba(20, 18, 16, .06), 0 16px 40px rgba(20, 18, 16, .09);
   --sh-thick: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 -2px 0 rgba(20, 18, 16, .04) inset, 0 10px 28px rgba(20, 18, 16, .07);
   --sh-gold: 0 4px 14px rgba(166, 128, 62, .16);
-  --sh-ink: 0 8px 22px rgba(20, 18, 16, .22);
+  --sh-ink: 0 8px 22px rgba(15, 27, 45, .26);
 
   --r-sm: 10px;
   --r-md: 14px;
@@ -53,7 +53,7 @@
   --spring: cubic-bezier(.34, 1.4, .5, 1);
 
   --font: "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-  --font-num: "Sora", "Noto Sans SC", system-ui, sans-serif;
+  --font-num: "Inter Tight", "Sora", "Noto Sans SC", system-ui, sans-serif;
   --font-share: "Space Grotesk", "Sora", "Noto Sans SC", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", "Sora", ui-monospace, monospace;
   --serif: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -157,7 +157,7 @@ svg.ic.fill path, svg.ic.fill g { fill: currentColor; stroke: none; }
 .anno p, .anno li { font-size: 12px; line-height: 1.6; color: #A99C88; }
 .anno ul { padding-left: 16px; }
 
-/* ============ Phone (aligned to DeanX车机 F1) ============ */
+/* ============ Phone (aligned to DeanX车联 F1) ============ */
 .phone-wrap { position: relative; --fit: 1; transform: scale(var(--fit)); margin: calc(862px * (var(--fit) - 1) / 2) calc(408px * (var(--fit) - 1) / 2); }
 .phone {
   position: relative;
@@ -707,7 +707,7 @@ html:not([data-booting="1"]) .boot-splash { display: none; }
 }
 .home-avatar:active { transform: scale(.94); }
 .home-avatar img {
-  /* Match DeanX车机 Figma 7:20 crop */
+  /* Match DeanX车联 Figma 7:20 crop */
   position: absolute; left: 1.56%; top: -3.5%;
   width: 113.95%; height: 122.82%; max-width: none;
   object-fit: cover; object-position: center center;
@@ -941,7 +941,7 @@ html:not([data-booting="1"]) .boot-splash { display: none; }
 }
 .hero-acts .ha.ghost svg { color: #786B5E; }
 .hero-acts .ha.ghost .ac {
-  width: 6px; height: 6px; border-radius: 50%; background: #E25545;
+  width: 6px; height: 6px; border-radius: 50%; background: #D94557;
   box-shadow: 0 0 0 1.5px #FFFDF8; margin-left: -2px; align-self: flex-start; margin-top: 4px;
 }
 
@@ -1187,7 +1187,7 @@ html:not([data-booting="1"]) .boot-splash { display: none; }
 }
 .ahb-dial-c .pct { font-size: 11px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
 .ahb-dial-c .pct.up { color: #FF8A5C; }
-.ahb-dial-c .pct.down { color: #5DBB98; }
+.ahb-dial-c .pct.down { color: #5CBF9C; }
 .ahb-dial-c .lbl { font-size: 9px; font-weight: 600; color: rgba(245, 240, 232, .45); margin-top: 2px; }
 .ahb-metrics {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
@@ -1205,7 +1205,7 @@ html:not([data-booting="1"]) .boot-splash { display: none; }
 .ahb-m .k { font-size: 10px; font-weight: 600; color: rgba(245, 240, 232, .48); line-height: 1.2; }
 .ahb-m .v { font-size: 13px; font-weight: 800; margin-top: 4px; letter-spacing: -.015em; line-height: 1.15; }
 .ahb-m .v.up { color: #FF8A5C; }
-.ahb-m .v.down { color: #5DBB98; }
+.ahb-m .v.down { color: #5CBF9C; }
 @media (prefers-reduced-motion: reduce) {
   .asset-hero.ah-b,
   .ahb-m { transition: none !important; opacity: 1 !important; transform: none !important; }
@@ -1417,7 +1417,7 @@ html:not([data-booting="1"]) .boot-splash { display: none; }
   box-shadow: 0 0 0 2px rgba(255, 255, 255, .65), 0 0 0 3.5px rgba(166, 128, 62, .35);
 }
 .me-id .avatar img {
-  /* Match DeanX车机 Figma 7:20 crop */
+  /* Match DeanX车联 Figma 7:20 crop */
   position: absolute; left: 1.56%; top: -3.5%;
   width: 113.95%; height: 122.82%; max-width: none;
   object-fit: cover; object-position: center center;
@@ -2268,6 +2268,55 @@ html.capture-figma[data-booting="1"] #sheetLayer,
 html.capture-figma[data-booting="1"] .toast {
   opacity: 1 !important;
   pointer-events: auto !important;
+}
+
+/* Fixed 390×844 first-screen capture (portfolio) */
+html.capture-figma.capture-fixed,
+html.capture-figma.capture-fixed body {
+  width: 390px !important;
+  height: 844px !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+html.capture-figma.capture-fixed .stage,
+html.capture-figma.capture-fixed .phone-wrap,
+html.capture-figma.capture-fixed .phone {
+  width: 390px !important;
+  height: 844px !important;
+  overflow: hidden !important;
+}
+html.capture-figma.capture-fixed .screen {
+  width: 390px !important;
+  height: 844px !important;
+  min-height: 844px !important;
+  max-height: 844px !important;
+  overflow: hidden !important;
+  border-radius: 0 !important;
+}
+html.capture-figma.capture-fixed .tabs-wrap {
+  position: absolute !important;
+  inset: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+html.capture-figma.capture-fixed .tab-page {
+  position: absolute !important;
+  inset: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  padding-bottom: 0 !important;
+}
+html.capture-figma.capture-fixed .tab-page.on { display: block !important; }
+html.capture-figma.capture-fixed .tabbar {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+}
+html.capture-figma.capture-fixed .brief,
+html.capture-figma.capture-fixed .bf-ch {
+  height: 844px !important;
+  max-height: 844px !important;
 }
 
 /* ============ Round 3 refinements ============ */

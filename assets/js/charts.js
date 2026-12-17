@@ -334,7 +334,7 @@
   DX.Mountain = function (canvas, cfg) {
     var W = cfg.w, H = cfg.h;
     var ctx = setupCanvas(canvas, W, H);
-    var pad = { t: 14, r: 36, b: 22, l: 4 };
+    var pad = { t: 20, r: 14, b: 10, l: 14 };
     var yLabelRight = 4;
     var cur = null, hover = null, anim = null, cmp = null, cmpA = 0, pulse = 0, pRaf = 0;
     var self = this;
@@ -349,11 +349,26 @@
         })
       };
     }
-    function fmtShort(v) {
-      var a = Math.abs(v), s = v < 0 ? '-' : '';
-      if (a >= 10000) return s + (a / 10000).toFixed(a >= 100000 ? 0 : 1) + '万';
-      if (a >= 1000) return s + (a / 1000).toFixed(1) + 'k';
-      return s + Math.round(a);
+    /* 取整刻度：1 / 2 / 5 × 10ⁿ，避免 6.9k、-2.1k 这类“算出来的”坐标 */
+    function niceTicks(lo, hi, n) {
+      var span = hi - lo || 1, raw = span / n;
+      var mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), f = raw / mag;
+      var step = (f <= 1.5 ? 1 : f <= 3 ? 2 : f <= 7 ? 5 : 10) * mag;
+      var out = [], t = Math.ceil(lo / step - 1e-9) * step;
+      for (; t <= hi + step * 1e-6; t += step) out.push(Math.abs(t) < step * 1e-6 ? 0 : t);
+      return out;
+    }
+    /* 同一张图只用一种单位：最大刻度 ≥ 1 万 → 全部用「万」，否则千分位整数 */
+    function makeAxisFmt(ticks) {
+      var big = ticks.some(function (t) { return Math.abs(t) >= 10000; });
+      return function (v) {
+        if (v === 0) return '0';
+        if (big) {
+          var w = Math.round(Math.abs(v) / 100) / 100;
+          return (v < 0 ? '-' : '') + String(w) + '万';
+        }
+        return (v < 0 ? '-' : '') + Math.round(Math.abs(v)).toLocaleString('en-US');
+      };
     }
     function draw() {
       if (!cur) return;
@@ -373,24 +388,16 @@
       var Y = function (v) { return pad.t + (1 - (v - mn) / (mx - mn)) * ih; };
       var xs = tot.map(function (_, i) { return X(i); });
 
-      ctx.font = '600 10px "Noto Sans SC", sans-serif';
-      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-      for (var g = 0; g <= 3; g++) {
-        var v = mn + (mx - mn) * (g / 3), y = Y(v);
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y);
-        ctx.strokeStyle = 'rgba(29,27,24,.05)'; ctx.lineWidth = 1; ctx.stroke();
-        ctx.fillStyle = 'rgba(29,27,24,.36)'; ctx.fillText(fmtShort(v), W - yLabelRight, y);
-      }
       if (mn < 0) {
         ctx.beginPath(); ctx.moveTo(pad.l, Y(0)); ctx.lineTo(W - pad.r, Y(0));
-        ctx.strokeStyle = 'rgba(29,27,24,.14)'; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(15,27,45,.12)'; ctx.setLineDash([2, 4]); ctx.stroke(); ctx.setLineDash([]);
       }
 
       var ys = tot.map(Y);
       var fillGrd = ctx.createLinearGradient(0, Math.min.apply(null, ys), 0, base);
-      fillGrd.addColorStop(0, 'rgba(255,143,69,.36)');
-      fillGrd.addColorStop(.55, 'rgba(232,145,58,.12)');
-      fillGrd.addColorStop(1, 'rgba(255,159,74,0)');
+      fillGrd.addColorStop(0, 'rgba(15,27,45,.14)');
+      fillGrd.addColorStop(.6, 'rgba(15,27,45,.04)');
+      fillGrd.addColorStop(1, 'rgba(15,27,45,0)');
       ctx.beginPath(); monotonePath(ctx, xs, ys);
       ctx.lineTo(X(M - 1), base); ctx.lineTo(X(0), base); ctx.closePath();
       ctx.fillStyle = fillGrd; ctx.fill();
@@ -398,9 +405,10 @@
       /* Category lines: always visible as soft thin strokes */
       cur.layers.forEach(function (L) {
         var on = cmp === L.id && cmpA > 0.02;
+        if (!on) return;
         var lys = smooth(L.vals, 1.6).map(Y);
         ctx.save();
-        ctx.globalAlpha = on ? (0.28 + 0.72 * cmpA) : 0.3;
+        ctx.globalAlpha = 0.28 + 0.72 * cmpA;
         ctx.beginPath(); monotonePath(ctx, xs, lys);
         ctx.strokeStyle = L.color;
         ctx.lineWidth = on ? 2.1 : 1;
@@ -409,42 +417,27 @@
         ctx.restore();
       });
 
-      var strokeGrd = ctx.createLinearGradient(pad.l, 0, W - pad.r, 0);
-      strokeGrd.addColorStop(0, '#E8913A');
-      strokeGrd.addColorStop(.55, '#FF9A40');
-      strokeGrd.addColorStop(1, '#FFB15A');
-      ctx.save();
-      ctx.shadowColor = 'rgba(232,145,58,.32)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
       ctx.beginPath(); monotonePath(ctx, xs, ys);
-      ctx.strokeStyle = strokeGrd; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
-      ctx.restore();
+      ctx.strokeStyle = '#0F1B2D'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
 
       var ex = X(M - 1), ey = ys[M - 1];
       if (hover == null) {
-        ctx.beginPath(); ctx.arc(ex, ey, 6 + pulse * 8, 0, TAU); ctx.fillStyle = 'rgba(255,154,64,' + (0.28 * (1 - pulse)) + ')'; ctx.fill();
-        ctx.beginPath(); ctx.arc(ex, ey, 4.5, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill();
-        ctx.lineWidth = 2.4; ctx.strokeStyle = '#FF9A40'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(ex, ey, 6 + pulse * 8, 0, TAU); ctx.fillStyle = 'rgba(201,168,106,' + (0.34 * (1 - pulse)) + ')'; ctx.fill();
+        ctx.beginPath(); ctx.arc(ex, ey, 4.5, 0, TAU); ctx.fillStyle = '#C9A86A'; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
       }
-
-      ctx.fillStyle = 'rgba(29,27,24,.4)'; ctx.textBaseline = 'alphabetic'; ctx.font = '600 10px "Noto Sans SC", sans-serif';
-      var long = cur.dates[M - 1] - cur.dates[0] > 300 * 864e5;
-      [0, Math.floor((M - 1) / 2), M - 1].forEach(function (i, k) {
-        var d = cur.dates[i];
-        ctx.textAlign = k === 0 ? 'left' : k === 2 ? 'right' : 'center';
-        ctx.fillText(long ? d.getFullYear() + '.' + (d.getMonth() + 1) : (d.getMonth() + 1) + '/' + d.getDate(), k === 2 ? W - pad.r : X(i), H - 5);
-      });
 
       if (hover != null) {
         var hx = X(hover);
         var lg = ctx.createLinearGradient(0, pad.t, 0, base);
-        lg.addColorStop(0, 'rgba(29,27,24,0)'); lg.addColorStop(.3, 'rgba(29,27,24,.28)'); lg.addColorStop(1, 'rgba(29,27,24,.06)');
+        lg.addColorStop(0, 'rgba(15,27,45,0)'); lg.addColorStop(.3, 'rgba(15,27,45,.26)'); lg.addColorStop(1, 'rgba(15,27,45,.08)');
         ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, base); ctx.strokeStyle = lg; ctx.lineWidth = 1; ctx.stroke();
         if (lv && cmpA > 0) {
           ctx.beginPath(); ctx.arc(hx, Y(lv[hover]), 4, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill();
           ctx.strokeStyle = layer.color; ctx.lineWidth = 2; ctx.stroke();
         }
-        ctx.beginPath(); ctx.arc(hx, ys[hover], 6, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill();
-        ctx.strokeStyle = '#FF9A40'; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.beginPath(); ctx.arc(hx, ys[hover], 5.5, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.strokeStyle = '#0F1B2D'; ctx.lineWidth = 2.4; ctx.stroke();
       }
     }
     function pulseLoop(now) {
@@ -501,7 +494,7 @@
   DX.Line = function (canvas, cfg) {
     var W = cfg.w, H = cfg.h;
     var ctx = setupCanvas(canvas, W, H);
-    var pad = { t: 12, r: 6, b: 20, l: 6 };
+    var pad = { t: 14, r: 12, b: 8, l: 12 };
     var data = null, hover = null, reveal = 1, anim = 0;
 
     function draw() {
@@ -515,14 +508,9 @@
       var X = function (i) { return pad.l + i / (n - 1) * iw; };
       var Y = function (v) { return pad.t + (1 - (v - mn) / (mx - mn)) * ih; };
 
-      for (var g = 0; g <= 3; g++) {
-        var y = pad.t + ih * g / 3;
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y);
-        ctx.strokeStyle = 'rgba(29,27,24,.06)'; ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.stroke(); ctx.setLineDash([]);
-      }
       if (data.zero != null && data.zero > mn && data.zero < mx) {
         ctx.beginPath(); ctx.moveTo(pad.l, Y(data.zero)); ctx.lineTo(W - pad.r, Y(data.zero));
-        ctx.strokeStyle = 'rgba(29,27,24,.16)'; ctx.stroke();
+        ctx.strokeStyle = 'rgba(15,27,45,.14)'; ctx.setLineDash([2, 4]); ctx.stroke(); ctx.setLineDash([]);
       }
 
       ctx.save();
@@ -533,30 +521,27 @@
         ctx.strokeStyle = 'rgba(154,145,132,.9)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
       }
       var grd = ctx.createLinearGradient(0, pad.t, 0, H - pad.b);
-      grd.addColorStop(0, 'rgba(201,168,106,.32)'); grd.addColorStop(1, 'rgba(201,168,106,0)');
+      grd.addColorStop(0, 'rgba(15,27,45,.13)'); grd.addColorStop(1, 'rgba(15,27,45,0)');
       ctx.beginPath();
       a.forEach(function (v, i) { i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)); });
       ctx.lineTo(X(n - 1), H - pad.b); ctx.lineTo(X(0), H - pad.b); ctx.closePath();
       ctx.fillStyle = grd; ctx.fill();
       ctx.beginPath();
       a.forEach(function (v, i) { i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)); });
-      ctx.strokeStyle = '#B8955A'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.strokeStyle = '#0F1B2D'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
       ctx.restore();
-
-      ctx.font = '500 10px "Noto Sans SC", sans-serif'; ctx.fillStyle = 'rgba(29,27,24,.38)';
-      ctx.textAlign = 'left'; ctx.fillText(data.labels[0], pad.l, H - 4);
-      ctx.textAlign = 'right'; ctx.fillText(data.labels[1], W - pad.r, H - 4);
 
       if (hover != null) {
         var hx = X(hover);
         ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, H - pad.b);
-        ctx.strokeStyle = 'rgba(29,27,24,.3)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = 'rgba(15,27,45,.22)'; ctx.lineWidth = 1; ctx.stroke();
         if (b) { ctx.beginPath(); ctx.arc(hx, Y(b[hover]), 3, 0, TAU); ctx.fillStyle = '#9A9184'; ctx.fill(); }
-        ctx.beginPath(); ctx.arc(hx, Y(a[hover]), 4.5, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill();
-        ctx.strokeStyle = '#B8955A'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(hx, Y(a[hover]), 5, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.strokeStyle = '#0F1B2D'; ctx.lineWidth = 2.2; ctx.stroke();
       } else {
         var lx = X(n - 1), ly = Y(a[n - 1]);
-        ctx.beginPath(); ctx.arc(lx, ly, 3.5, 0, TAU); ctx.fillStyle = '#B8955A'; ctx.fill();
+        ctx.beginPath(); ctx.arc(lx, ly, 6, 0, TAU); ctx.fillStyle = 'rgba(201,168,106,.3)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(lx, ly, 4, 0, TAU); ctx.fillStyle = '#C9A86A'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = '#fff'; ctx.stroke();
       }
     }
     this.set = function (d, animate) {
@@ -597,12 +582,15 @@
     return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' +
       (fill ? '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + color + '" stop-opacity=".28"/><stop offset="1" stop-color="' + color + '" stop-opacity="0"/></linearGradient></defs>' +
         '<path d="' + d + 'L' + w + ' ' + h + 'L0 ' + h + 'Z" fill="url(#' + id + ')"/>' : '') +
-      '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
-      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.4" fill="' + color + '"/></svg>';
+      '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.8" fill="' + color + '" stroke="#fff" stroke-width="1.4"/></svg>';
   };
 
   /* Home hero: TradingView Lightweight Charts (multi-series compare) */
-  var heroChartApi = null, heroChartRo = null;
+  var heroChartApi = null, heroChartRo = null, heroSeries = [];
+  DX.setHeroCompare = function (on) {
+    heroSeries.forEach(function (s, i) { if (i > 0) { try { s.applyOptions({ visible: !!on }); } catch (e) {} } });
+  };
   function pad2(n) { return n < 10 ? '0' + n : String(n); }
   function toBizDay(d) {
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
@@ -644,16 +632,18 @@
         attributionLogo: false
       },
       grid: {
-        vertLines: { color: 'rgba(20,18,16,.06)', style: 0 },
-        horzLines: { color: 'rgba(20,18,16,.08)', style: 0 }
+        vertLines: { visible: false },
+        horzLines: { visible: true, color: 'rgba(15,27,45,.07)', style: 2 }
       },
       rightPriceScale: {
+        visible: false,
         borderVisible: false,
-        scaleMargins: { top: 0.1, bottom: 0.06 },
+        scaleMargins: { top: 0.16, bottom: 0.1 },
         entireTextOnly: true
       },
       leftPriceScale: { visible: false },
       timeScale: {
+        visible: false,
         borderVisible: false,
         fixLeftEdge: true,
         fixRightEdge: true,
@@ -669,11 +659,12 @@
       },
       crosshair: {
         mode: LC.CrosshairMode ? LC.CrosshairMode.Normal : 0,
-        vertLine: { color: 'rgba(242,106,61,.45)', width: 1, style: 2, labelBackgroundColor: '#F26A3D' },
-        horzLine: { color: 'rgba(242,106,61,.35)', width: 1, style: 2, labelBackgroundColor: '#F26A3D' }
+        vertLine: { color: 'rgba(15,27,45,.22)', width: 1, style: 0, labelVisible: false },
+        horzLine: { visible: false, labelVisible: false }
       },
       handleScroll: false,
-      handleScale: false
+      handleScale: false,
+      trackingMode: { exitMode: LC.TrackingModeExitMode ? LC.TrackingModeExitMode.OnTouchEnd : 0 }
     });
     var dates = cmp.dates || [];
     var seriesMeta = cmp.series || [];
@@ -682,7 +673,7 @@
       type: 'custom',
       formatter: function (p) {
         var n = Math.round(p);
-        if (n >= 10000) return (n / 10000).toFixed(n % 10000 === 0 ? 0 : 1) + '万';
+        if (n >= 10000) return (Math.round(n / 100) / 100) + '万';
         return String(n);
       },
       minMove: 1
@@ -691,10 +682,11 @@
     seriesMeta.forEach(function (s, si) {
       if (si === 0) return;
       var pts = seriesPoints(dates, s.vals);
-      var muted = si === 1 ? 'rgba(91,107,122,.38)' : 'rgba(201,168,106,.42)';
+      var muted = si === 1 ? 'rgba(91,107,122,.75)' : 'rgba(201,168,106,.9)';
       var api = chart.addSeries(LC.LineSeries, {
         color: muted,
-        lineWidth: 1,
+        visible: !!opts.cmp,
+        lineWidth: 1.5,
         priceLineVisible: false,
         lastValueVisible: false,
         crosshairMarkerVisible: false,
@@ -704,21 +696,21 @@
       created.push(api);
     });
     var mainApi = null, mainPts = [];
-    var gradSvg = null, gradPath = null;
+    var gradSvg = null, gradPath = null, endDot = null;
     if (seriesMeta[0]) {
       var main = seriesMeta[0];
       mainPts = seriesPoints(dates, main.vals);
       mainApi = chart.addSeries(LC.AreaSeries, {
-        lineColor: 'rgba(242,106,61,0)',
-        topColor: 'rgba(214,69,58,.40)',
-        bottomColor: 'rgba(255,143,69,0)',
+        lineColor: 'rgba(15,27,45,0)',
+        topColor: 'rgba(15,27,45,.09)',
+        bottomColor: 'rgba(15,27,45,0)',
         lineWidth: 2,
         priceLineVisible: false,
-        lastValueVisible: true,
+        lastValueVisible: false,
         crosshairMarkerVisible: true,
         crosshairMarkerRadius: 5,
-        crosshairMarkerBorderColor: '#FF7E38',
-        crosshairMarkerBackgroundColor: '#E25545',
+        crosshairMarkerBorderColor: '#0F1B2D',
+        crosshairMarkerBackgroundColor: '#FFFFFF',
         priceFormat: priceFmt
       });
       mainApi.setData(mainPts);
@@ -727,16 +719,25 @@
       gradSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       gradSvg.setAttribute('class', 'lwc-grad-line');
       gradSvg.setAttribute('aria-hidden', 'true');
-      gradSvg.innerHTML =
-        '<defs><linearGradient id="homeAssetLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">' +
-          '<stop offset="0%" stop-color="#D6453A"/>' +
-          '<stop offset="35%" stop-color="#F26A3D"/>' +
-          '<stop offset="70%" stop-color="#FF8A3C"/>' +
-          '<stop offset="100%" stop-color="#FF8F45"/>' +
-        '</linearGradient></defs>' +
-        '<path fill="none" stroke="url(#homeAssetLineGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+      gradSvg.innerHTML = '<path fill="none" stroke="#0F1B2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
       gradPath = gradSvg.querySelector('path');
       box.appendChild(gradSvg);
+      endDot = document.createElement('span');
+      endDot.className = 'hero-dot';
+      endDot.innerHTML = '<i></i>';
+      box.appendChild(endDot);
+    }
+    /* Scrub: report the hovered / touched point so the hero number can follow the finger */
+    if (mainApi && chart.subscribeCrosshairMove) {
+      chart.subscribeCrosshairMove(function (p) {
+        var detail = null;
+        if (p && p.time != null && p.seriesData) {
+          var sd = p.seriesData.get(mainApi);
+          if (sd && sd.value != null) detail = { value: sd.value, time: p.time, base: mainPts[0].value };
+        }
+        box.classList.toggle('is-scrub', !!detail);
+        host.dispatchEvent(new CustomEvent('dx:herotrack', { detail: detail }));
+      });
     }
     chart.timeScale().fitContent();
     function syncGradLine() {
@@ -755,38 +756,14 @@
         started = true;
       }
       gradPath.setAttribute('d', d);
-    }
-    function measureRightBadgeGap() {
-      /* Gap between last-value badge right edge and chart container right edge */
-      var nodes = box.querySelectorAll('div, span, td');
-      var best = null, bestArea = 0;
-      for (var i = 0; i < nodes.length; i++) {
-        var el = nodes[i];
-        var t = (el.textContent || '').trim();
-        if (!t || t.length > 12) continue;
-        if (!/\d/.test(t)) continue;
-        var st = window.getComputedStyle(el);
-        var bg = st.backgroundColor || '';
-        /* last-value label uses red-orange #F26A3D */
-        if (bg.indexOf('242') === -1 && bg.indexOf('106') === -1 && bg.indexOf('61') === -1) {
-          var m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-          if (!m) continue;
-          var r = +m[1], g = +m[2], b = +m[3];
-          if (!(r > 200 && r < 255 && g > 60 && g < 140 && b > 40 && b < 100)) continue;
-        }
-        var rect = el.getBoundingClientRect();
-        var area = rect.width * rect.height;
-        if (area > 20 && area < 4000 && area > bestArea) { bestArea = area; best = el; }
+      if (endDot) {
+        var lp = mainPts[mainPts.length - 1];
+        var lx = ts.timeToCoordinate(lp.time), ly = mainApi.priceToCoordinate(lp.value);
+        if (lx != null && ly != null) endDot.style.transform = 'translate(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px)';
       }
-      if (!best) return 8;
-      var br = best.getBoundingClientRect();
-      var cr = box.getBoundingClientRect();
-      return Math.max(4, Math.min(24, Math.round(cr.right - br.right)));
     }
     function applyLeftEdgePad() {
-      var gap = measureRightBadgeGap();
-      host.style.setProperty('--chart-edge-gap', gap + 'px');
-      host.style.paddingLeft = gap + 'px';
+      host.style.padding = '0 24px';
       host.style.boxSizing = 'border-box';
     }
     function fit() {
@@ -806,6 +783,7 @@
       setTimeout(fit, 200);
     });
     heroChartApi = chart;
+    heroSeries = created;
     return { chart: chart, series: created };
   };
 
@@ -892,13 +870,13 @@
   };
 
   DX.donut = function (items, size, stroke) {
-    var r = (size - stroke) / 2, c = 2 * Math.PI * r, off = 0, gap = 2.5;
+    var r = (size - stroke) / 2, c = 2 * Math.PI * r, off = 0, gap = 3;
     var segs = items.map(function (it, i) {
       var len = Math.max(0, it.w / 100 * c - gap);
-      var s = '<circle class="seg-c" data-i="' + i + '" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + it.color + '" stroke-width="' + stroke + '" stroke-dasharray="0 ' + c + '" data-len="' + len + '" data-c="' + c + '" stroke-dashoffset="' + (-off) + '"/>';
+      var s = '<circle class="seg-c" data-i="' + i + '" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + it.color + '" stroke-width="' + stroke + '" stroke-dasharray="0 ' + c + '" data-len="' + len + '" data-c="' + c + '" stroke-dashoffset="' + (-(off + gap / 2)) + '"/>';
       off += it.w / 100 * c;
       return s;
     }).join('');
-    return '<svg viewBox="0 0 ' + size + ' ' + size + '"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="rgba(29,27,24,.05)" stroke-width="' + stroke + '"/>' + segs + '</svg>';
+    return '<svg viewBox="0 0 ' + size + ' ' + size + '"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="rgba(15,27,45,.05)" stroke-width="' + stroke + '"/>' + segs + '</svg>';
   };
 })();
